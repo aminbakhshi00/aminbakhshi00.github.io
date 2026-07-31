@@ -1,11 +1,534 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My GitHub Page</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mohammadamin Alibakhshi is a Civil Engineering PhD student and research assistant at Oklahoma State University. His work connects scientific machine learning, computational mechanics, reversible integration, and compressed storage for history-dependent simulations, building on graduate research in composite damage modeling and structural health monitoring.">
+  <meta name="author" content="Mohammadamin Alibakhshi">
+  <meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c1622" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mohammadamin Alibakhshi | Computational Mechanics Researcher">
+  <meta property="og:description" content="Mohammadamin Alibakhshi is a Civil Engineering PhD student and research assistant at Oklahoma State University. His work connects scientific machine learning, computational mechanics, reversible integration, and compressed storage for history-dependent simulations, building on graduate research in composite damage modeling and structural health monitoring.">
+  <meta property="og:url" content="https://aminbakhshi00.github.io/">
+  <meta property="og:image" content="https://aminbakhshi00.github.io/assets/images/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Research profile card for Mohammadamin Alibakhshi">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://aminbakhshi00.github.io/">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>
+    (() => {
+      document.documentElement.classList.add("js");
+      try {
+        const saved = localStorage.getItem("theme");
+        if (saved === "dark" || (!saved && matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (error) {
+        // The site remains usable when storage is disabled.
+      }
+    })();
+  </script>
+  <title>Mohammadamin Alibakhshi | Computational Mechanics Researcher</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Mohammadamin Alibakhshi",
+    "url": "https://aminbakhshi00.github.io/",
+    "email": "mailto:malibak@okstate.edu",
+    "jobTitle": "PhD Student and Research Assistant",
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "Oklahoma State University"
+    },
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Stillwater",
+      "addressRegion": "Oklahoma",
+      "addressCountry": "US"
+    },
+    "sameAs": [      "https://github.com/aminbakhshi00",      "https://scholar.google.com/citations?user=JdnRPt8AAAAJ\u0026hl=en",      "https://www.linkedin.com/in/amin-bakhshi-696416140/",      "https://www.researchgate.net/profile/Mohammad-Amin-Ali-Bakhshi"    ],
+    "knowsAbout": [      "Reversible Computational Mechanics",      "Scientific Machine Learning",      "Adjoints and Optimization",      "Structural Health Monitoring"    ]
+  }
+  </script>
 </head>
 <body>
-  <h1>Hello!</h1>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" data-header>
+    <div class="container nav-shell">
+      <a class="brand" href="#top" aria-label="Mohammadamin Alibakhshi — home">
+        <span class="brand-mark" aria-hidden="true">MA</span>
+        <span class="brand-name">Mohammadamin Alibakhshi</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation" data-navigation>
+        <a href="#research">Research</a>
+        <a href="#projects">Projects</a>
+        <a href="#publications">Publications</a>
+        <a href="#journey">Journey</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-button" type="button" aria-label="Switch theme" title="Switch theme" data-theme-toggle>
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6m11 11 1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6m11-11 1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" data-menu-button>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal is-visible">
+          <p class="eyebrow">Computational mechanics researcher</p>
+          <h1 id="hero-title">
+            <span>Mohammadamin</span>
+            <span>Alibakhshi</span>
+          </h1>
+          <p class="hero-tagline">Scientific machine learning and reversible computing for mechanics.</p>
+          <p class="hero-role">PhD Student and Research Assistant in Civil Engineering at Oklahoma State University, Stillwater, Oklahoma, USA.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#research">
+              Explore my research
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="button button-secondary" href="#publications">View publications</a>
+          </div>
+          <ul class="profile-links" aria-label="Professional profiles">
+            <li>
+              <a href="mailto:malibak@okstate.edu">
+                Email
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/aminbakhshi00" target="_blank" rel="noopener noreferrer">
+                GitHub
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.2 3.8 4 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="https://scholar.google.com/citations?user=JdnRPt8AAAAJ&hl=en" target="_blank" rel="noopener noreferrer">
+                Google Scholar
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.2 3.8 4 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="https://www.linkedin.com/in/amin-bakhshi-696416140/" target="_blank" rel="noopener noreferrer">
+                LinkedIn
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.2 3.8 4 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="https://www.researchgate.net/profile/Mohammad-Amin-Ali-Bakhshi" target="_blank" rel="noopener noreferrer">
+                ResearchGate
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.2 3.8 4 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero-visual reveal is-visible" data-hero-visual data-direction="forward">
+          <div class="visual-label">
+            <span>State evolution</span>
+            <span class="live-dot">Bit-reversible integration</span>
+          </div>
+          <div class="field-graphic">
+            <img class="field-light" src="assets/images/reversible-field.svg" width="960" height="720" alt="Abstract finite-element field with paired forward and reverse paths">
+            <img class="field-dark" src="assets/images/reversible-field-dark.svg" width="960" height="720" alt="Abstract finite-element field with paired forward and reverse paths">
+          </div>
+          <div class="direction-control" aria-label="Reversible simulation direction">
+            <div class="direction-line" aria-hidden="true"></div>
+            <button class="direction-button" type="button" data-direction="reverse" aria-pressed="false">← Reverse</button>
+            <span class="direction-state" aria-hidden="true">↔</span>
+            <button class="direction-button" type="button" data-direction="forward" aria-pressed="true">Forward →</button>
+          </div>
+          <p class="visual-caption" aria-live="polite" data-direction-caption>Forward pass: advancing the material state in time.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="fact-strip" aria-label="Profile highlights">
+      <div class="fact">
+        <span class="fact-value">7</span>
+        <span class="fact-label">Conference publications and presentations</span>
+      </div>
+      <div class="fact">
+        <span class="fact-value">2</span>
+        <span class="fact-label">Master's degrees</span>
+      </div>
+      <div class="fact">
+        <span class="fact-value">4</span>
+        <span class="fact-label">Research and teaching appointments</span>
+      </div>
+      <div class="fact">
+        <span class="fact-value">2026</span>
+        <span class="fact-label">Fred Haas Scholarship</span>
+      </div>
+    </div>
+
+    <section class="section" id="research" aria-labelledby="research-heading">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <p class="section-kicker">Research focus</p>
+            <h2 id="research-heading">Reversible integration for history-dependent mechanics.</h2>
+          </div>
+          <p class="section-intro">My work connects mechanics, machine learning, and information-efficient computation across history-dependent materials and data-driven engineering systems.</p>
+        </div>
+
+        <div class="research-grid stagger">
+          <article class="research-card reveal" style="--item-index: 0">
+            <span class="card-number">01</span>
+            <h3>Reversible Computational Mechanics</h3>
+            <p>Bit-reversible fixed-precision integration for history-dependent viscoelasticity, paired with compressed storage for simulation histories.</p>
+            <ul class="tag-list" aria-label="Topics">
+<li class="tag">Viscoelasticity</li><li class="tag">Fixed-precision integration</li><li class="tag">Entropy coding</li>            </ul>
+            <a class="text-link" href="https://github.com/bdgiffin/remat" target="_blank" rel="noopener noreferrer">Explore REMAT</a>
+          </article>
+          <article class="research-card reveal" style="--item-index: 1">
+            <span class="card-number">02</span>
+            <h3>Scientific Machine Learning</h3>
+            <p>Machine-learning model development for computational mechanics, including CNN and LSTM surrogate models for multiscale composite-damage simulations.</p>
+            <ul class="tag-list" aria-label="Topics">
+<li class="tag">Neural networks</li><li class="tag">Surrogate modeling</li><li class="tag">Composite damage</li>            </ul>
+          </article>
+          <article class="research-card reveal" style="--item-index: 2">
+            <span class="card-number">03</span>
+            <h3>Adjoints and Optimization</h3>
+            <p>Adjoint methods, sensitivity analysis, and optimization for numerical simulation and engineering workflows.</p>
+            <ul class="tag-list" aria-label="Topics">
+<li class="tag">Adjoint methods</li><li class="tag">Sensitivity analysis</li><li class="tag">Optimization</li>            </ul>
+          </article>
+          <article class="research-card reveal" style="--item-index: 3">
+            <span class="card-number">04</span>
+            <h3>Structural Health Monitoring</h3>
+            <p>Video-based damage detection and localization using computer vision, optical flow, digital image correlation, and blind source separation.</p>
+            <ul class="tag-list" aria-label="Topics">
+<li class="tag">Computer vision</li><li class="tag">Damage detection</li><li class="tag">Digital image correlation</li>            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="projects" aria-labelledby="projects-heading">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <p class="section-kicker">Selected work</p>
+            <h2 id="projects-heading">Selected research and software.</h2>
+          </div>
+          <p class="section-intro">A selection of research code, thesis work, and machine-learning projects spanning mechanics, vision, and scientific computing.</p>
+        </div>
+
+        <div class="project-grid stagger">
+          <a class="project-card project-card-featured reveal" href="https://github.com/bdgiffin/remat" target="_blank" rel="noopener noreferrer" style="--item-index: 0">
+            <div class="project-meta">
+              <span>Fall 2025–Present</span>
+              <span class="project-arrow" aria-hidden="true">↗</span>
+            </div>
+            <div>
+              <h3>REMAT: Bit-Reversible Computational Mechanics</h3>
+              <p>Research contributions on bit-reversible fixed-precision integration for history-dependent viscoelasticity.</p>
+            </div>
+            <ul class="tag-list" aria-label="Project topics">
+<li class="tag">Computational mechanics</li><li class="tag">Viscoelasticity</li><li class="tag">Reversible computing</li>            </ul>
+          </a>
+          <a class="project-card reveal" href="https://preserve.lehigh.edu/system/files/derivatives/coverpage/452002.pdf" target="_blank" rel="noopener noreferrer" style="--item-index: 1">
+            <div class="project-meta">
+              <span>Fall 2023–Spring 2025</span>
+              <span class="project-arrow" aria-hidden="true">↗</span>
+            </div>
+            <div>
+              <h3>Progressive Damage Modeling in Composites</h3>
+              <p>CNN and LSTM surrogate models for multiscale simulations in progressive damage analysis of composites.</p>
+            </div>
+            <ul class="tag-list" aria-label="Project topics">
+<li class="tag">CNN</li><li class="tag">LSTM</li><li class="tag">Multiscale simulation</li>            </ul>
+          </a>
+          <a class="project-card reveal" href="https://github.com/aminbakhshi00/NeuroZero" target="_blank" rel="noopener noreferrer" style="--item-index: 2">
+            <div class="project-meta">
+              <span>Advanced ML coursework</span>
+              <span class="project-arrow" aria-hidden="true">↗</span>
+            </div>
+            <div>
+              <h3>NeuroZero</h3>
+              <p>A neural-network project completed through advanced machine-learning coursework.</p>
+            </div>
+            <ul class="tag-list" aria-label="Project topics">
+<li class="tag">Neural networks</li><li class="tag">Machine learning</li>            </ul>
+          </a>
+          <a class="project-card reveal" href="https://github.com/aminbakhshi00/ChestXRay-CNN-Classifier" target="_blank" rel="noopener noreferrer" style="--item-index: 3">
+            <div class="project-meta">
+              <span>Advanced ML coursework</span>
+              <span class="project-arrow" aria-hidden="true">↗</span>
+            </div>
+            <div>
+              <h3>Chest X-Ray CNN Classifier</h3>
+              <p>A convolutional neural-network project for medical-image classification.</p>
+            </div>
+            <ul class="tag-list" aria-label="Project topics">
+<li class="tag">CNN</li><li class="tag">Medical imaging</li><li class="tag">Classification</li>            </ul>
+          </a>
+          <a class="project-card reveal" href="https://github.com/aminbakhshi00/Dilated-CNN-Road-Segmentation" target="_blank" rel="noopener noreferrer" style="--item-index: 4">
+            <div class="project-meta">
+              <span>Advanced ML coursework</span>
+              <span class="project-arrow" aria-hidden="true">↗</span>
+            </div>
+            <div>
+              <h3>Dilated CNN Road Segmentation</h3>
+              <p>A semantic-segmentation project using a dilated convolutional neural network.</p>
+            </div>
+            <ul class="tag-list" aria-label="Project topics">
+<li class="tag">Semantic segmentation</li><li class="tag">Computer vision</li><li class="tag">Dilated CNN</li>            </ul>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="publications" aria-labelledby="publications-heading">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <p class="section-kicker">Publications & presentations</p>
+            <h2 id="publications-heading">Selected research record.</h2>
+          </div>
+          <p class="section-intro">Publication states are kept explicit: published work, presentations, manuscripts in preparation, and work under review are presented separately.</p>
+        </div>
+
+        <div class="publication-toolbar reveal" aria-label="Filter publications">
+          <button class="filter-button" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter-button" type="button" data-filter="published" aria-pressed="false">Published</button>
+          <button class="filter-button" type="button" data-filter="presentation" aria-pressed="false">Presentations</button>
+          <button class="filter-button" type="button" data-filter="accepted" aria-pressed="false">Accepted</button>
+          <button class="filter-button" type="button" data-filter="in-progress" aria-pressed="false">In progress</button>
+        </div>
+
+        <ol class="publication-list reveal">
+          <li class="publication-item" data-publication data-category="in-progress">
+            <span class="publication-index">01</span>
+            <div>
+              <h3 class="publication-title">Bit-reversible fixed-precision integration for history-dependent viscoelasticity</h3>
+              <p class="publication-venue">Target journal: CMAME · Manuscript in preparation for CMAME journal.</p>
+            </div>
+            <span class="publication-status">In preparation</span>
+            <span class="publication-year">—</span>
+          </li>
+          <li class="publication-item" data-publication data-category="published">
+            <span class="publication-index">02</span>
+            <div>
+              <a class="publication-title" href="https://iopscience.iop.org/article/10.1088/3049-4761/ae565d" target="_blank" rel="noopener noreferrer">Efficient Two-Stage Sequential Machine Learning Model for Progressive Damage Analysis in Fiber-Reinforced Composites</a>
+              <p class="publication-venue">Journal publication · Published journal article.</p>
+            </div>
+            <span class="publication-status">Published</span>
+            <span class="publication-year">—</span>
+          </li>
+          <li class="publication-item" data-publication data-category="in-progress">
+            <span class="publication-index">03</span>
+            <div>
+              <h3 class="publication-title">EWH-Dyn: A three-way coupled framework for integrating energy, water, and human decision-making in the food-energy-water nexus</h3>
+              <p class="publication-venue">Under review at AGU Earth's Future · Under review for AGU Earth's Future journal.</p>
+            </div>
+            <span class="publication-status">Under review</span>
+            <span class="publication-year">—</span>
+          </li>
+          <li class="publication-item" data-publication data-category="presentation">
+            <span class="publication-index">04</span>
+            <div>
+              <a class="publication-title" href="https://www.dropbox.com/scl/fi/jyy2ey6t4usnt6wchetuc/reversible_computing_slides.mp4?rlkey=zytqu2c38wxdb08jo6ubr05gg&st=xn7q25xy&dl=0" target="_blank" rel="noopener noreferrer">Bit-reversible fixed-precision integration for history-dependent viscoelasticity</a>
+              <p class="publication-venue">Mohammadamin Alibakhshi & Brian Giffin · 20th U.S. National Congress on Theoretical and Applied Mechanics (USNC-TAM26), Pasadena, CA · Presentation at the 20th U.S. National Congress on Theoretical and Applied Mechanics.</p>
+            </div>
+            <span class="publication-status">Presentation</span>
+            <span class="publication-year">2026</span>
+          </li>
+          <li class="publication-item" data-publication data-category="published presentation">
+            <span class="publication-index">05</span>
+            <div>
+              <a class="publication-title" href="https://link.springer.com/chapter/10.1007/978-3-032-05208-7_15" target="_blank" rel="noopener noreferrer">Use of Convolutional Neural Networks (CNNs) for Microscale Simulations in Progressive Damage Analysis of Composites</a>
+              <p class="publication-venue">Mohammadamin Alibakhshi & Parisa Khodabakhshi · ASC 39th Annual Technical Conference, San Diego, CA · Published conference paper and presentation.</p>
+            </div>
+            <span class="publication-status">Published & presented</span>
+            <span class="publication-year">2024</span>
+          </li>
+          <li class="publication-item" data-publication data-category="accepted">
+            <span class="publication-index">06</span>
+            <div>
+              <h3 class="publication-title">Operational Modal Analysis with Blind Source Separation using Sparse Component Analysis</h3>
+              <p class="publication-venue">Mohammadamin Alibakhshi & Mohammadreza Rajaee · 8WCSCM Conference · Accepted at the 8WCSCM Conference.</p>
+            </div>
+            <span class="publication-status">Accepted</span>
+            <span class="publication-year">2022</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="journey" aria-labelledby="journey-heading">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <p class="section-kicker">Academic journey</p>
+            <h2 id="journey-heading">Across structures, mechanics, and computation.</h2>
+          </div>
+          <p class="section-intro">Graduate training in structural and mechanical engineering now informs doctoral research in civil engineering and computational methods.</p>
+        </div>
+
+        <div class="journey-grid">
+          <article class="journey-panel reveal">
+            <h3>Education</h3>
+            <ol class="timeline">
+              <li class="timeline-item">
+                <h4>PhD in Civil Engineering</h4>
+                <span class="timeline-period">Fall 2025–Spring 2028 (expected)</span>
+                <p>Oklahoma State University · Stillwater, Oklahoma, USA<br>Current doctoral study</p>
+              </li>
+              <li class="timeline-item">
+                <h4>Master of Science in Mechanical Engineering</h4>
+                <span class="timeline-period">Fall 2023–Spring 2025</span>
+                <p>Lehigh University · Bethlehem, Pennsylvania, USA</p>
+              </li>
+              <li class="timeline-item">
+                <h4>Master of Science in Structural Engineering</h4>
+                <span class="timeline-period">2020–2023</span>
+                <p>University of Tehran · Tehran, Iran<br>Ranked first in the graduate cohort</p>
+              </li>
+              <li class="timeline-item">
+                <h4>Bachelor of Science in Civil Engineering</h4>
+                <span class="timeline-period">2016–2020</span>
+                <p>University of Tehran · Tehran, Iran</p>
+              </li>
+            </ol>
+          </article>
+
+          <article class="journey-panel reveal">
+            <h3>Research & teaching</h3>
+            <ul class="experience-list">
+              <li class="experience-item">
+                <strong>Research Assistant, Civil Engineering</strong>
+                <span class="item-period">Fall 2025–Present</span>
+                <span>Oklahoma State University</span>
+              </li>
+              <li class="experience-item">
+                <strong>Research Assistant, Mechanical Engineering</strong>
+                <span class="item-period">Fall 2023–Spring 2025</span>
+                <span>Lehigh University</span>
+              </li>
+              <li class="experience-item">
+                <strong>Teaching Assistant, Mathematical Methods in Engineering</strong>
+                <span class="item-period">Fall 2024–Spring 2025</span>
+                <span>Lehigh University</span>
+              </li>
+              <li class="experience-item">
+                <strong>Teaching Assistant</strong>
+                <span class="item-period">Fall 2020–Spring 2021</span>
+                <span>University of Tehran</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="details-grid">
+          <article class="journey-panel reveal">
+            <h3>Selected honors</h3>
+            <ul class="honor-list">
+              <li class="honor-item">
+                <strong>Fred Haas Scholarship</strong>
+                <span class="item-period">2026</span>
+                <span>Structural Engineers Foundation</span>
+              </li>
+              <li class="honor-item">
+                <strong>NSF-funded Student Travel Award</strong>
+                <span class="item-period">2024</span>
+                <span>American Society for Composites</span>
+              </li>
+              <li class="honor-item">
+                <strong>University Fellowship (Research-Focused, Merit-Based)</strong>
+                <span class="item-period">Spring 2024</span>
+                <span>Lehigh University</span>
+              </li>
+              <li class="honor-item">
+                <strong>Research Assistant Fellowship (Full Duration)</strong>
+                <span class="item-period">Full MSc duration</span>
+                <span>Lehigh University</span>
+              </li>
+              <li class="honor-item">
+                <strong>Ranked first among 49 graduate students</strong>
+                <span class="item-period">2022</span>
+                <span>University of Tehran</span>
+              </li>
+              <li class="honor-item">
+                <strong>Full-Tuition University Scholarship for MSc and BSc Programs</strong>
+                <span class="item-period">MSc and BSc programs</span>
+                <span>University of Tehran</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="journey-panel reveal">
+            <h3>Methods & tools</h3>
+            <div class="skills-grid">
+              <div class="skill-group">
+                <h4>Programming and Numerical Tools</h4>
+                <p>Python · C++ · MATLAB · Mathematica · MATLAB-Simulink</p>
+              </div>
+              <div class="skill-group">
+                <h4>Machine Learning and Computer Vision</h4>
+                <p>PyTorch · scikit-learn · OpenCV · Machine-learning model development</p>
+              </div>
+              <div class="skill-group">
+                <h4>Scientific Computing</h4>
+                <p>High-performance computing · Scientific computing · Numerical modeling · Data analysis</p>
+              </div>
+              <div class="skill-group">
+                <h4>Research Workflow</h4>
+                <p>Git and GitHub · Linux · LaTeX · Jupyter Notebook · VS Code · Overleaf · Reproducible research workflows · Technical writing</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="contact-panel reveal">
+          <div>
+            <p class="section-kicker">Contact</p>
+            <h2 id="contact-heading">Let’s discuss research.</h2>
+            <p>For research and academic correspondence in computational mechanics, scientific machine learning, or structural engineering, please email me at malibak@okstate.edu.</p>
+          </div>
+          <a class="button" href="mailto:malibak@okstate.edu">
+            Email malibak@okstate.edu
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14v9H3zM3.5 6l6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-shell">
+      <p>© <span data-current-year></span> Mohammadamin Alibakhshi. Built as a lightweight static site.</p>
+      <a class="back-to-top" href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
 </body>
 </html>

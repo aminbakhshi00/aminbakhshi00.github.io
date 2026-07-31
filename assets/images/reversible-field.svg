@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="reversible-field-title reversible-field-desc">
+  <title id="reversible-field-title">Abstract reversible computational field</title>
+  <desc id="reversible-field-desc">A finite-element mesh with paired forward and reverse flow paths orbiting a layered computational state.</desc>
+  <defs>
+    <linearGradient id="field-flow-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#315BCE"/>
+      <stop offset="1" stop-color="#6D88DE"/>
+    </linearGradient>
+    <linearGradient id="field-flow-teal" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4E8C82"/>
+      <stop offset="1" stop-color="#75AEA3"/>
+    </linearGradient>
+    <radialGradient id="field-core" cx="50%" cy="45%" r="58%">
+      <stop offset="0" stop-color="#F6F3EC" stop-opacity="0.98"/>
+      <stop offset="0.58" stop-color="#F6F3EC" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#F6F3EC" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="field-soft-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#102338" flood-opacity="0.12"/>
+    </filter>
+    <marker id="field-arrow-blue" viewBox="0 0 12 12" refX="9.5" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M1 1.5 10 6 1 10.5 3.5 6Z" fill="#315BCE"/>
+    </marker>
+    <marker id="field-arrow-teal" viewBox="0 0 12 12" refX="9.5" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M1 1.5 10 6 1 10.5 3.5 6Z" fill="#4E8C82"/>
+    </marker>
+    <g id="field-node">
+      <circle r="6.5" fill="#F6F3EC" stroke="#102338" stroke-width="2"/>
+      <circle r="2.2" fill="#315BCE"/>
+    </g>
+  </defs>
+
+  <ellipse cx="486" cy="360" rx="390" ry="292" fill="url(#field-core)"/>
+
+  <g fill="none" stroke="#102338" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" opacity="0.15" vector-effect="non-scaling-stroke">
+    <path d="M79 154 220 111 381 142 531 96 702 121 862 76"/>
+    <path d="M69 292 241 251 391 296 561 236 721 281 891 221"/>
+    <path d="M91 441 211 391 401 451 536 391 741 431 871 361"/>
+    <path d="M51 601 261 551 421 611 601 536 756 591 921 521"/>
+    <path d="M79 154 69 292 91 441 51 601"/>
+    <path d="M220 111 241 251 211 391 261 551"/>
+    <path d="M381 142 391 296 401 451 421 611"/>
+    <path d="M531 96 561 236 536 391 601 536"/>
+    <path d="M702 121 721 281 741 431 756 591"/>
+    <path d="M862 76 891 221 871 361 921 521"/>
+    <path d="M79 154 241 251 381 142 561 236 702 121 891 221"/>
+    <path d="M69 292 211 391 391 296 536 391 721 281 871 361"/>
+    <path d="M91 441 261 551 401 451 601 536 741 431 921 521"/>
+    <path d="M220 111 69 292 381 142 241 251 531 96 391 296 702 121 561 236 862 76 721 281"/>
+    <path d="M241 251 91 441 391 296 211 391 561 236 401 451 721 281 536 391 891 221 741 431"/>
+    <path d="M211 391 51 601 401 451 261 551 536 391 421 611 741 431 601 536 871 361 756 591"/>
+  </g>
+
+  <g opacity="0.48">
+    <path d="M241 251 391 296 211 391Z" fill="#315BCE" fill-opacity="0.12"/>
+    <path d="M561 236 721 281 536 391Z" fill="#4E8C82" fill-opacity="0.15"/>
+    <path d="M401 451 601 536 421 611Z" fill="#315BCE" fill-opacity="0.1"/>
+    <path d="M702 121 891 221 721 281Z" fill="#4E8C82" fill-opacity="0.1"/>
+    <path d="M91 441 261 551 51 601Z" fill="#102338" fill-opacity="0.06"/>
+  </g>
+
+  <g filter="url(#field-soft-shadow)">
+    <path d="M376 260 490 213 603 267 625 391 519 478 391 437 338 337Z" fill="#F6F3EC" stroke="#D8DDE0" stroke-width="2"/>
+    <path d="M376 260 490 213 487 348 338 337Z" fill="#315BCE" fill-opacity="0.1"/>
+    <path d="M490 213 603 267 487 348Z" fill="#4E8C82" fill-opacity="0.14"/>
+    <path d="M603 267 625 391 487 348Z" fill="#315BCE" fill-opacity="0.08"/>
+    <path d="M625 391 519 478 487 348Z" fill="#4E8C82" fill-opacity="0.11"/>
+    <path d="M519 478 391 437 487 348Z" fill="#315BCE" fill-opacity="0.12"/>
+    <path d="M391 437 338 337 487 348Z" fill="#4E8C82" fill-opacity="0.08"/>
+    <g fill="none" stroke="#102338" stroke-opacity="0.33" stroke-width="1.5">
+      <path d="M376 260 487 348 603 267M338 337 487 348 625 391M391 437 487 348 519 478"/>
+      <ellipse cx="487" cy="348" rx="78" ry="61" stroke-dasharray="4 8"/>
+      <ellipse cx="487" cy="348" rx="38" ry="30"/>
+    </g>
+    <circle cx="487" cy="348" r="13" fill="#102338"/>
+    <circle cx="487" cy="348" r="5" fill="#F6F3EC"/>
+  </g>
+
+  <path d="M236 393C275 223 460 150 630 208 687 227 726 265 748 315" fill="none" stroke="url(#field-flow-blue)" stroke-width="8" stroke-linecap="round" marker-end="url(#field-arrow-blue)"/>
+  <path d="M735 382C686 538 503 585 347 526 292 505 251 469 231 425" fill="none" stroke="url(#field-flow-teal)" stroke-width="8" stroke-linecap="round" marker-end="url(#field-arrow-teal)"/>
+  <path d="M273 327C337 207 520 184 647 250" fill="none" stroke="#315BCE" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 12" opacity="0.62"/>
+  <path d="M691 438C615 547 432 555 310 477" fill="none" stroke="#4E8C82" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 12" opacity="0.62"/>
+
+  <g>
+    <use href="#field-node" x="220" y="111"/>
+    <use href="#field-node" x="391" y="296"/>
+    <use href="#field-node" x="561" y="236"/>
+    <use href="#field-node" x="721" y="281"/>
+    <use href="#field-node" x="211" y="391"/>
+    <use href="#field-node" x="401" y="451"/>
+    <use href="#field-node" x="741" y="431"/>
+    <use href="#field-node" x="601" y="536"/>
+  </g>
+
+  <g fill="#F6F3EC" stroke="#102338" stroke-width="1.8">
+    <rect x="169" y="301" width="22" height="22" rx="5" transform="rotate(-8 180 312)"/>
+    <rect x="783" y="202" width="22" height="22" rx="5" transform="rotate(10 794 213)"/>
+    <rect x="770" y="492" width="22" height="22" rx="5" transform="rotate(-10 781 503)"/>
+  </g>
+  <g fill="#315BCE">
+    <circle cx="180" cy="312" r="3.5"/>
+    <circle cx="794" cy="213" r="3.5"/>
+  </g>
+  <circle cx="781" cy="503" r="3.5" fill="#4E8C82"/>
+</svg>

@@ -1,0 +1,294 @@
+site:
+  name: "Mohammadamin Alibakhshi"
+  title: "Mohammadamin Alibakhshi | Computational Mechanics Researcher"
+  tagline: "Scientific machine learning and reversible computing for mechanics."
+  role: "PhD Student and Research Assistant"
+  affiliation: "Oklahoma State University"
+  location: "Stillwater, Oklahoma, USA"
+  email: "malibak@okstate.edu"
+  description: >-
+    Mohammadamin Alibakhshi is a Civil Engineering PhD student and research
+    assistant at Oklahoma State University. His work connects scientific
+    machine learning, computational mechanics, reversible integration, and
+    compressed storage for history-dependent simulations, building on graduate
+    research in composite damage modeling and structural health monitoring.
+
+links:
+  - label: "Email"
+    url: "mailto:malibak@okstate.edu"
+  - label: "GitHub"
+    url: "https://github.com/aminbakhshi00"
+  - label: "Google Scholar"
+    url: "https://scholar.google.com/citations?user=JdnRPt8AAAAJ&hl=en"
+  - label: "LinkedIn"
+    url: "https://www.linkedin.com/in/amin-bakhshi-696416140/"
+  - label: "ResearchGate"
+    url: "https://www.researchgate.net/profile/Mohammad-Amin-Ali-Bakhshi"
+
+stats:
+  - value: "7"
+    label: "Conference publications and presentations"
+  - value: "2"
+    label: "Master's degrees"
+  - value: "4"
+    label: "Research and teaching appointments"
+  - value: "2026"
+    label: "Fred Haas Scholarship"
+
+research:
+  - number: "01"
+    title: "Reversible Computational Mechanics"
+    summary: >-
+      Bit-reversible fixed-precision integration for history-dependent
+      viscoelasticity, paired with compressed storage for simulation histories.
+    tags:
+      - "Viscoelasticity"
+      - "Fixed-precision integration"
+      - "Entropy coding"
+    link: "https://github.com/bdgiffin/remat"
+    link_label: "Explore REMAT"
+
+  - number: "02"
+    title: "Scientific Machine Learning"
+    summary: >-
+      Machine-learning model development for computational mechanics, including
+      CNN and LSTM surrogate models for multiscale composite-damage simulations.
+    tags:
+      - "Neural networks"
+      - "Surrogate modeling"
+      - "Composite damage"
+
+  - number: "03"
+    title: "Adjoints and Optimization"
+    summary: >-
+      Adjoint methods, sensitivity analysis, and optimization for numerical
+      simulation and engineering workflows.
+    tags:
+      - "Adjoint methods"
+      - "Sensitivity analysis"
+      - "Optimization"
+
+  - number: "04"
+    title: "Structural Health Monitoring"
+    summary: >-
+      Video-based damage detection and localization using computer vision,
+      optical flow, digital image correlation, and blind source separation.
+    tags:
+      - "Computer vision"
+      - "Damage detection"
+      - "Digital image correlation"
+
+projects:
+  - title: "REMAT: Bit-Reversible Computational Mechanics"
+    summary: >-
+      Research contributions on bit-reversible fixed-precision integration for
+      history-dependent viscoelasticity.
+    period: "Fall 2025–Present"
+    tags:
+      - "Computational mechanics"
+      - "Viscoelasticity"
+      - "Reversible computing"
+    url: "https://github.com/bdgiffin/remat"
+
+  - title: "Progressive Damage Modeling in Composites"
+    summary: >-
+      CNN and LSTM surrogate models for multiscale simulations in progressive
+      damage analysis of composites.
+    period: "Fall 2023–Spring 2025"
+    tags:
+      - "CNN"
+      - "LSTM"
+      - "Multiscale simulation"
+    url: "https://preserve.lehigh.edu/system/files/derivatives/coverpage/452002.pdf"
+
+  - title: "NeuroZero"
+    summary: >-
+      A neural-network project completed through advanced machine-learning
+      coursework.
+    period: "Advanced ML coursework"
+    tags:
+      - "Neural networks"
+      - "Machine learning"
+    url: "https://github.com/aminbakhshi00/NeuroZero"
+
+  - title: "Chest X-Ray CNN Classifier"
+    summary: >-
+      A convolutional neural-network project for medical-image classification.
+    period: "Advanced ML coursework"
+    tags:
+      - "CNN"
+      - "Medical imaging"
+      - "Classification"
+    url: "https://github.com/aminbakhshi00/ChestXRay-CNN-Classifier"
+
+  - title: "Dilated CNN Road Segmentation"
+    summary: >-
+      A semantic-segmentation project using a dilated convolutional neural
+      network.
+    period: "Advanced ML coursework"
+    tags:
+      - "Semantic segmentation"
+      - "Computer vision"
+      - "Dilated CNN"
+    url: "https://github.com/aminbakhshi00/Dilated-CNN-Road-Segmentation"
+
+publications:
+  - title: "Bit-reversible fixed-precision integration for history-dependent viscoelasticity"
+    venue: "Target journal: CMAME"
+    year: null
+    status: "Manuscript in preparation for CMAME journal."
+    short_status: "In preparation"
+    category: "Manuscript"
+    filters:
+      - "in-progress"
+
+  - title: "Efficient Two-Stage Sequential Machine Learning Model for Progressive Damage Analysis in Fiber-Reinforced Composites"
+    venue: "Journal publication"
+    year: null
+    status: "Published journal article."
+    short_status: "Published"
+    category: "Journal article"
+    filters:
+      - "published"
+    url: "https://iopscience.iop.org/article/10.1088/3049-4761/ae565d"
+
+  - title: "EWH-Dyn: A three-way coupled framework for integrating energy, water, and human decision-making in the food-energy-water nexus"
+    venue: "Under review at AGU Earth's Future"
+    year: null
+    status: "Under review for AGU Earth's Future journal."
+    short_status: "Under review"
+    category: "Manuscript"
+    filters:
+      - "in-progress"
+
+  - title: "Bit-reversible fixed-precision integration for history-dependent viscoelasticity"
+    authors: "Mohammadamin Alibakhshi & Brian Giffin"
+    venue: "20th U.S. National Congress on Theoretical and Applied Mechanics (USNC-TAM26), Pasadena, CA"
+    year: "2026"
+    status: "Presentation at the 20th U.S. National Congress on Theoretical and Applied Mechanics."
+    short_status: "Presentation"
+    category: "Presentation"
+    filters:
+      - "presentation"
+    url: "https://www.dropbox.com/scl/fi/jyy2ey6t4usnt6wchetuc/reversible_computing_slides.mp4?rlkey=zytqu2c38wxdb08jo6ubr05gg&st=xn7q25xy&dl=0"
+
+  - title: "Use of Convolutional Neural Networks (CNNs) for Microscale Simulations in Progressive Damage Analysis of Composites"
+    authors: "Mohammadamin Alibakhshi & Parisa Khodabakhshi"
+    venue: "ASC 39th Annual Technical Conference, San Diego, CA"
+    year: "2024"
+    status: "Published conference paper and presentation."
+    short_status: "Published & presented"
+    category: "Conference paper"
+    filters:
+      - "published"
+      - "presentation"
+    url: "https://link.springer.com/chapter/10.1007/978-3-032-05208-7_15"
+
+  - title: "Operational Modal Analysis with Blind Source Separation using Sparse Component Analysis"
+    authors: "Mohammadamin Alibakhshi & Mohammadreza Rajaee"
+    venue: "8WCSCM Conference"
+    year: "2022"
+    status: "Accepted at the 8WCSCM Conference."
+    short_status: "Accepted"
+    category: "Accepted conference paper"
+    filters:
+      - "accepted"
+
+education:
+  - degree: "PhD in Civil Engineering"
+    institution: "Oklahoma State University"
+    location: "Stillwater, Oklahoma, USA"
+    period: "Fall 2025–Spring 2028 (expected)"
+    detail: "Current doctoral study"
+
+  - degree: "Master of Science in Mechanical Engineering"
+    institution: "Lehigh University"
+    location: "Bethlehem, Pennsylvania, USA"
+    period: "Fall 2023–Spring 2025"
+
+  - degree: "Master of Science in Structural Engineering"
+    institution: "University of Tehran"
+    location: "Tehran, Iran"
+    period: "2020–2023"
+    detail: "Ranked first in the graduate cohort"
+
+  - degree: "Bachelor of Science in Civil Engineering"
+    institution: "University of Tehran"
+    location: "Tehran, Iran"
+    period: "2016–2020"
+
+experience:
+  - role: "Research Assistant, Civil Engineering"
+    institution: "Oklahoma State University"
+    period: "Fall 2025–Present"
+
+  - role: "Research Assistant, Mechanical Engineering"
+    institution: "Lehigh University"
+    period: "Fall 2023–Spring 2025"
+
+  - role: "Teaching Assistant, Mathematical Methods in Engineering"
+    institution: "Lehigh University"
+    period: "Fall 2024–Spring 2025"
+
+  - role: "Teaching Assistant"
+    institution: "University of Tehran"
+    period: "Fall 2020–Spring 2021"
+
+honors:
+  - title: "Fred Haas Scholarship"
+    issuer: "Structural Engineers Foundation"
+    year: "2026"
+
+  - title: "NSF-funded Student Travel Award"
+    issuer: "American Society for Composites"
+    year: "2024"
+
+  - title: "University Fellowship (Research-Focused, Merit-Based)"
+    issuer: "Lehigh University"
+    year: "Spring 2024"
+
+  - title: "Research Assistant Fellowship (Full Duration)"
+    issuer: "Lehigh University"
+    year: "Full MSc duration"
+
+  - title: "Ranked first among 49 graduate students"
+    issuer: "University of Tehran"
+    year: "2022"
+
+  - title: "Full-Tuition University Scholarship for MSc and BSc Programs"
+    issuer: "University of Tehran"
+    year: "MSc and BSc programs"
+
+skills:
+  - group: "Programming and Numerical Tools"
+    items:
+      - "Python"
+      - "C++"
+      - "MATLAB"
+      - "Mathematica"
+      - "MATLAB-Simulink"
+
+  - group: "Machine Learning and Computer Vision"
+    items:
+      - "PyTorch"
+      - "scikit-learn"
+      - "OpenCV"
+      - "Machine-learning model development"
+
+  - group: "Scientific Computing"
+    items:
+      - "High-performance computing"
+      - "Scientific computing"
+      - "Numerical modeling"
+      - "Data analysis"
+
+  - group: "Research Workflow"
+    items:
+      - "Git and GitHub"
+      - "Linux"
+      - "LaTeX"
+      - "Jupyter Notebook"
+      - "VS Code"
+      - "Overleaf"
+      - "Reproducible research workflows"
+      - "Technical writing"

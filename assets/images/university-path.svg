@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" role="img" aria-labelledby="university-path-title university-path-desc">
+  <title id="university-path-title">Abstract academic progression</title>
+  <desc id="university-path-desc">Four connected milestones progress from structural forms to a reversible computational field.</desc>
+  <defs>
+    <linearGradient id="path-line" x1="92" y1="0" x2="1106" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#102338"/>
+      <stop offset="0.42" stop-color="#315BCE"/>
+      <stop offset="1" stop-color="#4E8C82"/>
+    </linearGradient>
+    <radialGradient id="path-final-halo">
+      <stop offset="0" stop-color="#4E8C82" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#4E8C82" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="path-shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#102338" flood-opacity="0.1"/>
+    </filter>
+    <marker id="path-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1 9 5 1 9 3 5Z" fill="#4E8C82"/>
+    </marker>
+  </defs>
+
+  <path d="M97 160C213 160 245 99 353 99S509 168 620 160 772 92 884 100s137 56 226 31" fill="none" stroke="#D8DDE0" stroke-width="12" stroke-linecap="round" opacity="0.46"/>
+  <path d="M97 160C213 160 245 99 353 99S509 168 620 160 772 92 884 100s137 56 226 31" fill="none" stroke="url(#path-line)" stroke-width="4" stroke-linecap="round" marker-end="url(#path-arrow)"/>
+  <path d="M112 185C239 185 256 127 356 127s161 65 268 59 158-57 259-57 142 41 207 25" fill="none" stroke="#102338" stroke-opacity="0.18" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 9"/>
+
+  <circle cx="1088" cy="131" r="92" fill="url(#path-final-halo)"/>
+
+  <g filter="url(#path-shadow)">
+    <circle cx="125" cy="157" r="48" fill="#F6F3EC" stroke="#102338" stroke-width="2"/>
+    <circle cx="390" cy="111" r="48" fill="#F6F3EC" stroke="#315BCE" stroke-width="2"/>
+    <circle cx="700" cy="126" r="48" fill="#F6F3EC" stroke="#315BCE" stroke-width="2"/>
+    <circle cx="1030" cy="119" r="53" fill="#F6F3EC" stroke="#4E8C82" stroke-width="2.5"/>
+  </g>
+
+  <g fill="none" stroke="#102338" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 178 125 131l34 47M100 166h50M107 155h36M114 144h22"/>
+    <circle cx="125" cy="131" r="4" fill="#315BCE" stroke="none"/>
+  </g>
+
+  <g fill="none" stroke="#315BCE" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M358 126c8-24 17-32 32-32s25 8 33 32M354 132h72M363 132v12M417 132v12"/>
+    <path d="M367 126 390 94l23 32" opacity="0.42"/>
+  </g>
+
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M670 103h30l18 23-18 25h-30l-18-25Z" fill="#315BCE" fill-opacity="0.08" stroke="#315BCE" stroke-width="2.4"/>
+    <path d="M700 103v48M652 126h66M670 103l30 48M700 103l-30 48" stroke="#102338" stroke-width="1.5" stroke-opacity="0.38"/>
+    <circle cx="700" cy="126" r="4.5" fill="#4E8C82"/>
+  </g>
+
+  <g fill="none" stroke-linecap="round">
+    <path d="M994 126c6-23 31-36 52-25 7 3 12 8 16 14" stroke="#315BCE" stroke-width="3.8"/>
+    <path d="m1055 106 8 10-12 3" stroke="#315BCE" stroke-width="3.8" stroke-linejoin="round"/>
+    <path d="M1065 116c-5 24-31 38-53 27-7-3-12-8-16-14" stroke="#4E8C82" stroke-width="3.8"/>
+    <path d="m1003 138-8-10 12-3" stroke="#4E8C82" stroke-width="3.8" stroke-linejoin="round"/>
+    <circle cx="1029" cy="122" r="10" fill="#102338" stroke="none"/>
+    <circle cx="1029" cy="122" r="4" fill="#F6F3EC" stroke="none"/>
+  </g>
+
+  <g fill="#F6F3EC" stroke-width="2">
+    <circle cx="125" cy="157" r="7" stroke="#102338"/>
+    <circle cx="390" cy="111" r="7" stroke="#315BCE"/>
+    <circle cx="700" cy="126" r="7" stroke="#315BCE"/>
+    <circle cx="1030" cy="119" r="7" stroke="#4E8C82"/>
+  </g>
+</svg>

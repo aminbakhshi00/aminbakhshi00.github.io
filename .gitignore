@@ -1,0 +1,16 @@
+# The source CV contains contact details and is intentionally not deployed.
+*.pdf
+
+# Local Python/build tooling.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+test-results/
+
+# Local design concepts and browser captures (not part of the deployed site).
+previews/
+
+# Local preview-server and link-checker artifacts.
+linkchecker-out/

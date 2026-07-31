@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="favicon-title favicon-desc">
+  <title id="favicon-title">MA reversible monogram</title>
+  <desc id="favicon-desc">A compact MA monogram framed by two opposing curved arrows.</desc>
+  <defs>
+    <linearGradient id="favicon-surface" x1="8" y1="5" x2="57" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#17324D"/>
+      <stop offset="1" stop-color="#102338"/>
+    </linearGradient>
+    <marker id="favicon-blue-arrow" viewBox="0 0 7 7" refX="5.6" refY="3.5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M.7.7 6 3.5.7 6.3 2.1 3.5Z" fill="#6D88DE"/>
+    </marker>
+    <marker id="favicon-teal-arrow" viewBox="0 0 7 7" refX="5.6" refY="3.5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M.7.7 6 3.5.7 6.3 2.1 3.5Z" fill="#75AEA3"/>
+    </marker>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="17" fill="url(#favicon-surface)"/>
+  <path d="M13 25C16.5 15.5 27.5 10.5 37.5 12.4 42.1 13.3 46.1 15.5 49 18.6" fill="none" stroke="#6D88DE" stroke-width="2.6" stroke-linecap="round" marker-end="url(#favicon-blue-arrow)"/>
+  <path d="M51 39C47.8 49 36.6 54.3 26.1 52.2 21.5 51.3 17.6 49.1 14.8 46" fill="none" stroke="#75AEA3" stroke-width="2.6" stroke-linecap="round" marker-end="url(#favicon-teal-arrow)"/>
+  <g fill="none" stroke="#F6F3EC" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16.5 40V25.5L23.3 34.2 30.1 25.5V40"/>
+    <path d="M33.8 40 40.4 25.5 47 40M36.6 34.4H44.3"/>
+  </g>
+</svg>

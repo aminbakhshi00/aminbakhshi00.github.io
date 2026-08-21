@@ -109,16 +109,10 @@ about:
     structures.
 
 interests:
-  - title: "Scientific machine learning"
-    detail: "Neural-network surrogates and data-driven models built for engineering simulation."
-  - title: "Computational mechanics"
-    detail: "Finite element methods for solids and history-dependent materials."
-  - title: "Adjoints and optimization"
-    detail: "Adjoint methods, sensitivity analysis, and gradient-based design."
-  - title: "Compressed simulation state"
-    detail: "Entropy coding and compressed storage for reversible and history-dependent workflows."
-  - title: "Structural health monitoring"
-    detail: "Computer vision and data-driven damage detection on real structures."
+  - title: "AI and machine learning"
+    detail: "Neural-network models — architecture, training, and optimization — built for engineering data."
+  - title: "Time series analysis"
+    detail: "Sequence models and forecasting for time-dependent measurement and simulation data."
 
 news:
   - date: "2026"

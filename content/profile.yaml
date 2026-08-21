@@ -6,18 +6,19 @@ site:
   short_name: "M. Alibakhshi"
   initials: "MA"
   role: "PhD Student and Research Assistant"
-  department: "Civil Engineering"
+  department: "Electrical Engineering"
+  advisor: "Prof. Martin T. Hagan"
   affiliation: "Oklahoma State University"
   location: "Stillwater, Oklahoma"
   email: "malibak@okstate.edu"
   url: "https://aminbakhshi00.github.io/"
   display_url: "aminbakhshi00.github.io"
-  tagline: "Computational mechanics and scientific machine learning."
+  tagline: "Scientific machine learning and computational mechanics."
   title: "Mohammadamin Alibakhshi"
   description: >-
-    Mohammadamin Alibakhshi is a PhD student and research assistant in Civil
-    Engineering at Oklahoma State University, working on reversible integration,
-    scientific machine learning, and computational mechanics for
+    Mohammadamin Alibakhshi is a PhD student and research assistant in
+    Electrical Engineering at Oklahoma State University, working on scientific
+    machine learning, reversible integration, and computational mechanics for
     history-dependent materials.
   # Drop a photo at this path and rebuild; until then an initials mark is shown.
   portrait: "assets/images/portrait.jpg"
@@ -74,13 +75,13 @@ links:
 
 about:
   lead: >-
-    I am a PhD student and research assistant in Civil Engineering at Oklahoma
-    State University. I build computational methods for solid mechanics, mostly
-    where numerical simulation, machine learning, and information-efficient
-    computing meet.
+    I am a PhD student and research assistant in Electrical Engineering at
+    Oklahoma State University, advised by Prof. Martin T. Hagan. I build
+    computational methods for engineering simulation, mostly where numerical
+    modeling, machine learning, and information-efficient computing meet.
   paragraphs:
     - >-
-      My doctoral work is on bit-reversible, fixed-precision time integration
+      My research is on bit-reversible, fixed-precision time integration
       for history-dependent materials. A viscoelastic or damaging material
       remembers everything that has happened to it, so running a simulation
       backward, which is what adjoint-based sensitivity analysis and
@@ -135,7 +136,7 @@ news:
     url: "https://doi.org/10.1007/978-3-032-05208-7_15"
     url_label: "Read the chapter"
   - date: "Fall 2025"
-    text: "Started my PhD in Civil Engineering at Oklahoma State University."
+    text: "Started my PhD at Oklahoma State University, advised by Prof. Martin T. Hagan."
   - date: "2024"
     text: "Received an NSF-funded Student Travel Award from the American Society for Composites."
 
@@ -200,7 +201,7 @@ project_groups:
     projects:
       - title: "REMAT: bit-reversible computational mechanics"
         period: "Fall 2025 – present"
-        role: "PhD research, Oklahoma State University"
+        role: "Doctoral research, Oklahoma State University"
         summary: >-
           Research on bit-reversible fixed-precision integration for
           history-dependent viscoelasticity, contributed to the REMAT
@@ -230,7 +231,7 @@ project_groups:
         tags: ["OpenCV", "Digital image correlation", "Blind source separation"]
 
   - title: "Code and coursework"
-    intro: "Projects from two advanced machine learning courses taught by Prof. Martin Hagan."
+    intro: "Projects from two advanced machine learning courses taught by my advisor, Prof. Martin T. Hagan."
     projects:
       - title: "NeuroZero"
         period: "2026"
@@ -331,11 +332,11 @@ publications_note: >-
   outside my current research focus, are listed on my Google Scholar profile.
 
 education:
-  - degree: "PhD in Civil Engineering"
+  - degree: "PhD in Electrical Engineering"
     institution: "Oklahoma State University"
     location: "Stillwater, Oklahoma, USA"
     period: "Fall 2025 – Spring 2028 (expected)"
-    detail: "GPA 4.0 / 4.0"
+    detail: "GPA 4.0 / 4.0 · Advised by Prof. Martin T. Hagan"
 
   - degree: "MSc in Mechanical Engineering"
     institution: "Lehigh University"
@@ -356,7 +357,7 @@ education:
     detail: "GPA 3.54 / 4.0"
 
 experience:
-  - role: "Research Assistant, Civil Engineering"
+  - role: "Research Assistant, Electrical Engineering"
     institution: "Oklahoma State University"
     location: "Stillwater, Oklahoma"
     period: "Fall 2025 – present"

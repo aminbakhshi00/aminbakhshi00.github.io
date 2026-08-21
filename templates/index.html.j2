@@ -47,8 +47,9 @@
         </div>
 
         <div class="intro-copy">
+          <p class="intro-eyebrow">{{ site.role }}</p>
           <h1>{{ site.name }}</h1>
-          <p class="intro-role">{{ site.role }}<br>{{ site.department }}, {{ site.affiliation }}</p>
+          <p class="intro-role">{{ site.department }}, {{ site.affiliation }}<br>{{ site.location }} · Advised by {{ site.advisor }}</p>
           <p class="intro-tagline">{{ site.tagline }}</p>
           <ul class="intro-links">
             {% for link in links %}

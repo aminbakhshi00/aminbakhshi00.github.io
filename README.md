@@ -34,8 +34,9 @@ are explicit on purpose. Update them as work progresses.
 
 ### Portrait
 
-`assets/images/portrait.jpg` is the published photo (720×720, ~55 KB). To
-replace it, drop in a new square image at that path and run `make build`; the
+`assets/images/portrait.jpg` is the published photo (480×480, ~27 KB — it is
+displayed at 168 px, so 480 covers high-density screens). To replace it, drop in
+a new square image at that path and run `make build`; the
 same photo is composited into the social preview card. `.jpeg`, `.png`,
 `.webp`, and `.avif` also work. With no photo present the layout falls back to
 an initials monogram. The full-resolution source is kept locally at

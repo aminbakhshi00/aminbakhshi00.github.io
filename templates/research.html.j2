@@ -18,7 +18,10 @@
           {% for area in research_areas %}
           <article class="area">
             <div class="area-head">
-              <span class="pill">{{ area.period }}</span>
+              <p class="area-meta">
+                <span class="area-index">{{ "%02d"|format(loop.index) }}</span>
+                <span class="pill">{{ area.period }}</span>
+              </p>
               <h3>{{ area.title }}</h3>
             </div>
             <p>{{ area.summary }}</p>

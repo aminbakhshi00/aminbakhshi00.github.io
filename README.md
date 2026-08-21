@@ -34,13 +34,21 @@ are explicit on purpose. Update them as work progresses.
 
 ### Portrait
 
-`assets/images/portrait.jpg` is the published photo (480×480, ~27 KB — it is
-displayed at 168 px, so 480 covers high-density screens). To replace it, drop in
-a new square image at that path and run `make build`; the
-same photo is composited into the social preview card. `.jpeg`, `.png`,
-`.webp`, and `.avif` also work. With no photo present the layout falls back to
-an initials monogram. The full-resolution source is kept locally at
-`content/portrait-source.png` and is not published.
+`assets/images/portrait.jpg` (480×480, ~26 KB, displayed at 168 px) is generated
+from `content/portrait-source.png` by `make portrait`. That script lifts the
+subject off the warm studio backdrop of the original, recomposes the crop with
+headroom, and sets it on a cool backdrop that matches the site palette. Replace
+the source photo and re-run it:
+
+```bash
+make portrait   # rewrites assets/images/portrait.jpg
+make build      # rebuilds the pages and the social card
+```
+
+The same photo is composited into the social preview card. A hand-made
+`assets/images/portrait.jpg` also works — `.jpeg`, `.png`, `.webp`, and `.avif`
+are all picked up — and with no photo at all the layout falls back to an initials
+monogram. The full-resolution source is git-ignored and stays on your machine.
 
 ### Privacy
 
@@ -57,8 +65,11 @@ a sanitized PDF first if one is ever wanted.
 - **Vanilla CSS and JavaScript** for layout, dark mode, and the mobile menu.
   Every page is complete without JavaScript; the script only adds the theme
   toggle, the mobile menu, and the footer year.
-- **Inter** (self-hosted variable woff2, 48 KB, SIL OFL) for body text, with a
-  system serif stack for headings. Nothing is fetched from Google Fonts.
+- **Inter** for every piece of type on the site — headings, body, labels — set
+  apart by weight, size, tracking, and case rather than by mixing families. The
+  browser gets one self-hosted variable woff2 (48 KB, SIL OFL, weights 100–900);
+  the static TTFs beside it are used only by the social-card builder. Nothing is
+  fetched from Google Fonts.
 - **Playwright, pytest, Axe, Beautiful Soup, djLint, and livereload** for local
   preview and checks.
 
@@ -90,6 +101,7 @@ make build       # render the pages, sitemap, and social card
 make serve       # rebuild, serve on localhost, and open a browser
 make test        # content, structure, link, responsive, and accessibility checks
 make lint        # template lint
+make portrait    # regenerate the portrait from content/portrait-source.png
 make previews    # browser captures of every page into previews/
 ```
 

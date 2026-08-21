@@ -3,6 +3,7 @@
 axe-playwright-python==0.1.8
 beautifulsoup4==4.15.0
 djlint==1.43.1
+numpy==2.5.2
 LinkChecker==10.6.0
 livereload==2.7.1
 playwright==1.62.0

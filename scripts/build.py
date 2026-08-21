@@ -168,6 +168,7 @@ def render_sitemap(profile: dict[str, Any], path: Path = SITEMAP_PATH) -> Path:
 
 def _font(size: int, *, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     filenames = (
+        "Inter-Bold.ttf" if bold else "Inter-Regular.ttf",
         "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf",
         "LiberationSans-Bold.ttf" if bold else "LiberationSans-Regular.ttf",
     )

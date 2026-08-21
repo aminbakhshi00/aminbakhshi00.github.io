@@ -1,0 +1,21 @@
+{% extends "base.html.j2" %}
+
+{% block document_title %}Page not found · {{ site.name }}{% endblock %}
+{% block description %}That page does not exist on {{ site.display_url }}.{% endblock %}
+
+{% block content %}
+    <section class="page-head">
+      <div class="shell">
+        <p class="kicker">404</p>
+        <h1>{{ page.heading }}</h1>
+        <p class="page-intro">{{ page.intro }}</p>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="shell next-page">
+        <p>Try one of the main pages instead.</p>
+        <a class="button" href="index.html">Back to the homepage</a>
+      </div>
+    </section>
+{% endblock %}

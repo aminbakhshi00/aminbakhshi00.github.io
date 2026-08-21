@@ -44,27 +44,28 @@ def main() -> None:
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
-            for filename, viewport, color_scheme, full_page in (
-                ("implemented-desktop.png", {"width": 1440, "height": 900}, "light", False),
-                ("implemented-desktop-dark.png", {"width": 1440, "height": 900}, "dark", False),
-                ("implemented-mobile.png", {"width": 390, "height": 844}, "light", False),
-                ("implemented-full-page.png", {"width": 1440, "height": 900}, "light", True),
-            ):
-                context = browser.new_context(
-                    viewport=viewport,
-                    device_scale_factor=1,
-                    color_scheme=color_scheme,
-                    reduced_motion="reduce",
-                )
-                page = context.new_page()
-                page.goto(url, wait_until="networkidle")
-                page.screenshot(
-                    path=PREVIEW_DIR / filename,
-                    animations="disabled",
-                    full_page=full_page,
-                )
-                context.close()
-                print(f"Captured previews/{filename}")
+            for page_name in ("index", "research", "publications", "cv"):
+                for suffix, viewport, color_scheme, full_page in (
+                    ("desktop", {"width": 1440, "height": 900}, "light", True),
+                    ("mobile", {"width": 390, "height": 844}, "light", True),
+                    ("dark", {"width": 1440, "height": 900}, "dark", False),
+                ):
+                    context = browser.new_context(
+                        viewport=viewport,
+                        device_scale_factor=1,
+                        color_scheme=color_scheme,
+                        reduced_motion="reduce",
+                    )
+                    page = context.new_page()
+                    page.goto(f"{url}/{page_name}.html", wait_until="networkidle")
+                    filename = f"{page_name}-{suffix}.png"
+                    page.screenshot(
+                        path=PREVIEW_DIR / filename,
+                        animations="disabled",
+                        full_page=full_page,
+                    )
+                    context.close()
+                    print(f"Captured previews/{filename}")
             browser.close()
     finally:
         server.shutdown()

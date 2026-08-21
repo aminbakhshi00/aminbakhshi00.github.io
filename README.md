@@ -1,40 +1,67 @@
-# Mohammadamin Alibakhshi — personal research website
+# Mohammadamin Alibakhshi — personal website
 
-A lightweight academic portfolio built from the CV content in
-`content/profile.yaml`. The generated site is plain HTML, CSS, and vanilla
-JavaScript, so GitHub Pages can serve it directly without a server-side runtime.
+A small static academic site published with GitHub Pages at
+[aminbakhshi00.github.io](https://aminbakhshi00.github.io/). All content comes
+from the CV and lives in one file, `content/profile.yaml`; the pages are
+rendered from Jinja templates into plain HTML, CSS, and vanilla JavaScript.
 
-## Stack choice
+## Pages
 
-The selected approach is a small, Python-based static build:
+| Page              | File                | What it holds                                            |
+| ----------------- | ------------------- | -------------------------------------------------------- |
+| About (home)      | `index.html`        | Portrait, position, biography, research interests, recent news |
+| Research          | `research.html`     | Research areas, doctoral and thesis projects, code        |
+| Publications      | `publications.html` | Journal articles, conference papers, and talks with status |
+| CV                | `cv.html`           | Education, appointments, teaching, honors, skills         |
+| Not found         | `404.html`          | Served by GitHub Pages for unknown paths                  |
 
-- **Jinja** renders the HTML template.
-- **PyYAML** keeps CV-derived content separate from layout.
-- **Pillow** generates the Open Graph/social preview card.
-- **Vanilla CSS and JavaScript** provide the responsive layout, theme switch,
-  reversible-state interaction, scroll reveals, mobile navigation, and
-  publication filters.
-- **Playwright, pytest, Axe, Beautiful Soup, djLint, LinkChecker, and
-  livereload** provide local preview and quality checks.
+The home page leads with the person: who I am, what I work on, and how to get
+in touch. Projects and publications have their own pages so the front page stays
+short.
 
-There are no production packages, JavaScript frameworks, or CDN dependencies.
-That keeps the deployed site fast and makes it a natural fit for the existing
-GitHub Pages repository.
+## Editing content
 
-Other builders are worth considering only if the site grows:
+1. Edit `content/profile.yaml`.
+2. Run `make build`.
+3. Commit the changed `content/profile.yaml` **and** the regenerated HTML.
 
-- **Pelican** is the best Python alternative if a regular news or blog archive
-  is added.
-- **Astro** is a strong component-based option for a much larger site, but it
-  requires Node and a separate deployment build.
-- **MkDocs Material** is excellent for project documentation, not for this
-  personal research portfolio.
-- **Jekyll** works natively with GitHub Pages but adds a Ruby toolchain without
-  improving this single-page site.
+Nothing else needs to be touched for ordinary updates. Adding a nav page means
+adding an entry under `pages:` and a matching template named after its `output`
+value (for example `templates/research.html.j2`).
+
+Publication status labels — published, accepted, under review, in preparation —
+are explicit on purpose. Update them as work progresses.
+
+### Portrait
+
+`assets/images/portrait.jpg` is the published photo (720×720, ~55 KB). To
+replace it, drop in a new square image at that path and run `make build`; the
+same photo is composited into the social preview card. `.jpeg`, `.png`,
+`.webp`, and `.avif` also work. With no photo present the layout falls back to
+an initials monogram. The full-resolution source is kept locally at
+`content/portrait-source.png` and is not published.
+
+### Privacy
+
+The page publishes the university email address and the city only. `CV.pdf` in
+the repository root is intentionally git-ignored because it also carries a
+personal email address and a street address. There is no CV download link; make
+a sanitized PDF first if one is ever wanted.
+
+## Stack
+
+- **Jinja** renders `templates/base.html.j2` plus one template per page.
+- **PyYAML** keeps content separate from layout.
+- **Pillow** builds the Open Graph card and reads portrait dimensions.
+- **Vanilla CSS and JavaScript** for layout, dark mode, and the mobile menu.
+  Every page is complete without JavaScript; the script only adds the theme
+  toggle, the mobile menu, and the footer year.
+- **Playwright, pytest, Axe, Beautiful Soup, djLint, and livereload** for local
+  preview and checks.
+
+No frameworks, no CDN requests, no trackers, no build step on the server.
 
 ## Local environment
-
-The repository uses an isolated `.venv` (Python 3.13). Recreate it with:
 
 ```bash
 python3 -m venv .venv
@@ -44,37 +71,22 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.venv/pw-browsers" \
   .venv/bin/python -m playwright install chromium
 ```
 
-All Python packages and the test browser are kept beneath `.venv`.
-
-## Common commands
+## Commands
 
 ```bash
-make build       # render index.html and the social card
-make serve       # rebuild, serve locally, and open a browser
-make test        # semantic, responsive, browser, and accessibility checks
+make build       # render the pages, sitemap, and social card
+make serve       # rebuild, serve on localhost, and open a browser
+make test        # content, structure, link, responsive, and accessibility checks
 make lint        # template lint
-make previews    # exact desktop/mobile/full-page browser captures
+make previews    # browser captures of every page into previews/
 ```
 
-Without `make`, the equivalent preview command is:
-
-```bash
-.venv/bin/python scripts/serve.py --open
-```
-
-## Content and privacy
-
-Edit `content/profile.yaml`, then run `make build`. Publication labels such as
-“published,” “presentation,” “in preparation,” and “under review” are kept
-explicit and should be updated when their status changes.
-
-The source `CV.pdf` is intentionally ignored because it includes more contact
-information than the public page. The website publishes one university email
-address and city/state only. Create a separately sanitized PDF before adding a
-public CV-download link.
+`make test` runs 52 checks, including an Axe accessibility audit of every page
+in both light and dark themes, and a no-horizontal-overflow check at 320, 768,
+and 1440 pixels wide.
 
 ## Publishing
 
-The generated `index.html`, `.nojekyll`, and `assets/` directory are ready for
-GitHub Pages branch-root publishing. A normal commit and push to the configured
-publishing branch will update the site; the local `.venv` is ignored.
+`index.html`, the other page files, `.nojekyll`, and `assets/` are served
+directly from the branch root. Committing and pushing to the publishing branch
+updates the live site; `.venv/` and `previews/` are ignored.

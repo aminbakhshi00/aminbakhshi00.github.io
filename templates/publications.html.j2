@@ -1,0 +1,52 @@
+{% extends "base.html.j2" %}
+
+{% block description %}Journal articles, conference papers, and presentations by {{ site.name }}, with the status of each clearly stated.{% endblock %}
+
+{% block content %}
+    <section class="page-head">
+      <div class="shell">
+        <p class="kicker">Publications</p>
+        <h1>{{ page.heading }}</h1>
+        <p class="page-intro">{{ page.intro }}</p>
+      </div>
+    </section>
+
+    {% for group in publication_groups %}
+    <section class="band{{ ' band-tint' if loop.first else '' }}" aria-labelledby="{{ group.id }}">
+      <div class="shell rail-grid">
+        <h2 class="section-title" id="{{ group.id }}">{{ group.title }}</h2>
+        <ol class="publication-list">
+          {% for entry in group.entries %}
+          <li class="publication">
+            <span class="publication-year">{{ entry.get('year', '') }}</span>
+            <div class="publication-body">
+              <h3 class="publication-title">
+                {% if entry.get('url') %}
+                <a href="{{ entry.url }}" target="_blank" rel="noopener noreferrer">{{ entry.title }}</a>
+                {% else %}
+                {{ entry.title }}
+                {% endif %}
+              </h3>
+              {% if entry.get('authors') %}
+              <p class="publication-authors">{{ entry.authors }}</p>
+              {% endif %}
+              <p class="publication-venue">{{ entry.venue }}</p>
+              {% if entry.get('url') %}
+              <p class="publication-doi"><a href="{{ entry.url }}" target="_blank" rel="noopener noreferrer">{{ entry.url_label }}</a></p>
+              {% endif %}
+            </div>
+            <span class="status status-{{ entry.status_kind }}">{{ entry.status }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+    {% endfor %}
+
+    <section class="band">
+      <div class="shell next-page">
+        <p>{{ publications_note }}</p>
+        <a class="button" href="{{ scholar_url }}" target="_blank" rel="noopener noreferrer">Google Scholar profile</a>
+      </div>
+    </section>
+{% endblock %}

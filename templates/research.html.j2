@@ -1,0 +1,79 @@
+{% extends "base.html.j2" %}
+
+{% block description %}Research on reversible computational mechanics, scientific machine learning, adjoint methods, and structural health monitoring by {{ site.name }}.{% endblock %}
+
+{% block content %}
+    <section class="page-head">
+      <div class="shell">
+        <p class="kicker">Research</p>
+        <h1>{{ page.heading }}</h1>
+        <p class="page-intro">{{ page.intro }}</p>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="areas-heading">
+      <div class="shell rail-grid">
+        <h2 class="section-title" id="areas-heading">Areas</h2>
+        <div class="area-list">
+          {% for area in research_areas %}
+          <article class="area">
+            <div class="area-head">
+              <span class="pill">{{ area.period }}</span>
+              <h3>{{ area.title }}</h3>
+            </div>
+            <p>{{ area.summary }}</p>
+            <ul class="area-points">
+              {% for point in area.points %}
+              <li>{{ point }}</li>
+              {% endfor %}
+            </ul>
+            <ul class="tag-list" aria-label="Topics">
+              {% for tag in area.tags %}<li class="tag">{{ tag }}</li>{% endfor %}
+            </ul>
+            {% if area.get('link') %}
+            <a class="text-link" href="{{ area.link }}" target="_blank" rel="noopener noreferrer">{{ area.link_label }}</a>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    {% for group in project_groups %}
+    <section class="band{{ ' band-tint' if loop.first else '' }}" aria-labelledby="group-{{ loop.index }}">
+      <div class="shell rail-grid">
+        <h2 class="section-title" id="group-{{ loop.index }}">{{ group.title }}</h2>
+        <div>
+          <p class="section-intro">{{ group.intro }}</p>
+          <div class="project-list">
+            {% for project in group.projects %}
+            <article class="project">
+              <p class="project-meta">
+                <span class="project-period">{{ project.period }}</span>
+                <span class="project-role">{{ project.role }}</span>
+              </p>
+              <div class="project-body">
+                <h3>{{ project.title }}</h3>
+                <p>{{ project.summary }}</p>
+                <ul class="tag-list" aria-label="Tools and topics">
+                  {% for tag in project.tags %}<li class="tag">{{ tag }}</li>{% endfor %}
+                </ul>
+                {% if project.get('url') %}
+                <a class="text-link" href="{{ project.url }}" target="_blank" rel="noopener noreferrer">{{ project.url_label }}</a>
+                {% endif %}
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+    {% endfor %}
+
+    <section class="band">
+      <div class="shell next-page">
+        <p>Publications, conference papers, and talks are listed separately.</p>
+        <a class="button" href="publications.html">View publications</a>
+      </div>
+    </section>
+{% endblock %}

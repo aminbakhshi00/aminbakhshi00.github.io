@@ -1,0 +1,106 @@
+{% extends "base.html.j2" %}
+
+{% block description %}Education, research and teaching appointments, honors, and technical skills of {{ site.name }}.{% endblock %}
+
+{% block content %}
+    <section class="page-head">
+      <div class="shell">
+        <p class="kicker">Curriculum vitae</p>
+        <h1>{{ page.heading }}</h1>
+        <p class="page-intro">{{ page.intro }}</p>
+      </div>
+    </section>
+
+    <section class="band band-tint" aria-labelledby="education-heading">
+      <div class="shell rail-grid">
+        <h2 class="section-title" id="education-heading">Education</h2>
+        <ol class="entry-list">
+          {% for item in education %}
+          <li class="entry">
+            <span class="entry-period">{{ item.period }}</span>
+            <div class="entry-body">
+              <h3>{{ item.degree }}</h3>
+              <p class="entry-place">{{ item.institution }} · {{ item.location }}</p>
+              {% if item.get('detail') %}<p class="entry-detail">{{ item.detail }}</p>{% endif %}
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="experience-heading">
+      <div class="shell rail-grid">
+        <h2 class="section-title" id="experience-heading">Research appointments</h2>
+        <ol class="entry-list">
+          {% for item in experience %}
+          <li class="entry">
+            <span class="entry-period">{{ item.period }}</span>
+            <div class="entry-body">
+              <h3>{{ item.role }}</h3>
+              <p class="entry-place">{{ item.institution }} · {{ item.location }}</p>
+              {% if item.get('detail') %}<p class="entry-detail">{{ item.detail }}</p>{% endif %}
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+
+    <section class="band band-tint" aria-labelledby="teaching-heading">
+      <div class="shell rail-grid">
+        <h2 class="section-title" id="teaching-heading">Teaching</h2>
+        <ol class="entry-list">
+          {% for item in teaching %}
+          <li class="entry">
+            <span class="entry-period">{{ item.period }}</span>
+            <div class="entry-body">
+              <h3>{{ item.role }}</h3>
+              <p class="entry-place">{{ item.institution }} · {{ item.location }}</p>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="honors-heading">
+      <div class="shell rail-grid">
+        <h2 class="section-title" id="honors-heading">Honors and awards</h2>
+        <ol class="entry-list entry-list-compact">
+          {% for item in honors %}
+          <li class="entry">
+            <span class="entry-period">{{ item.year }}</span>
+            <div class="entry-body">
+              <h3>{{ item.title }}</h3>
+              <p class="entry-place">{{ item.issuer }}</p>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+
+    <section class="band band-tint" aria-labelledby="skills-heading">
+      <div class="shell rail-grid">
+        <h2 class="section-title" id="skills-heading">Skills and tools</h2>
+        <div class="skill-list">
+          {% for skill in skills %}
+          <div class="skill-group">
+            <h3>{{ skill.group }}</h3>
+            <ul class="tag-list" aria-label="{{ skill.group }}">
+              {% for item in skill['items'] %}<li class="tag">{{ item }}</li>{% endfor %}
+            </ul>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="shell next-page">
+        <p>For a full record of publications and talks, see the publications page.</p>
+        <a class="button" href="publications.html">View publications</a>
+      </div>
+    </section>
+{% endblock %}

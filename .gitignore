@@ -14,3 +14,6 @@ previews/
 
 # Local preview-server and link-checker artifacts.
 linkchecker-out/
+
+# Full-resolution portrait source; the optimized assets/images/portrait.jpg is published.
+content/portrait-source.png

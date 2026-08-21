@@ -1,0 +1,7 @@
+{
+  "profile": "jinja",
+  "extension": "j2",
+  "indent": 2,
+  "ignore": "J018,T028",
+  "max_line_length": 200
+}

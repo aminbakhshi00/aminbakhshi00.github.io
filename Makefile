@@ -12,7 +12,7 @@ test: build
 	$(PYTHON) -m pytest
 
 lint:
-	.venv/bin/djlint templates/index.html.j2 --profile=jinja --lint
+	.venv/bin/djlint templates --lint
 
 previews: build
 	$(PYTHON) scripts/capture_previews.py

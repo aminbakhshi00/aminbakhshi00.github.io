@@ -31,11 +31,10 @@ def main() -> None:
     build_site()
 
     server = Server()
-    server.watch(str(ROOT / "templates" / "**" / "*.j2"), build_site)
-    server.watch(str(ROOT / "content" / "**" / "*.yaml"), build_site)
-    server.watch(str(ROOT / "content" / "**" / "*.yml"), build_site)
+    server.watch(str(ROOT / "templates" / "*.j2"), build_site)
+    server.watch(str(ROOT / "content" / "*.yaml"), build_site)
     server.watch(str(ROOT / "assets" / "**" / "*"))
-    server.watch(str(ROOT / "index.html"))
+    server.watch(str(ROOT / "*.html"))
 
     preview_url = f"http://{args.host}:{args.port}"
     print(f"Serving {Path(ROOT).name} at {preview_url}")

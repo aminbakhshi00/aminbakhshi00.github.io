@@ -6,8 +6,8 @@
   <title>{% block document_title %}{{ page.title }} · {{ site.name }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
   <meta name="author" content="{{ site.name }}">
-  <meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101821" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f9fc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c1421" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="{% if page.id == 'about' %}profile{% else %}article{% endif %}">
   <meta property="og:site_name" content="{{ site.name }}">
   <meta property="og:title" content="{{ self.document_title() }}">
@@ -20,6 +20,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="{{ site.url }}{{ page.output if page.output != 'index.html' else '' }}">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/styles.css">
   <script>
     // Applied before first paint so the chosen theme never flashes.

@@ -8,29 +8,37 @@
 
 /* 1. Tokens ------------------------------------------------------------- */
 
+@font-face {
+  font-family: Inter;
+  src: url("../fonts/inter-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
 
-  --paper: #faf7f2;
+  --paper: #f7f9fc;
   --surface: #ffffff;
-  --tint: #f3efe6;
-  --ink: #15202c;
-  --ink-soft: #414c5a;
-  --ink-faint: #5d6875;
-  --line: rgba(21, 32, 44, 0.14);
-  --line-strong: rgba(21, 32, 44, 0.3);
-  --accent: #9c3f26;
-  --accent-strong: #85341e;
-  --accent-wash: #f6e7df;
+  --tint: #eaeff7;
+  --ink: #0e1a2b;
+  --ink-soft: #3b4859;
+  --ink-faint: #5b6979;
+  --line: rgba(14, 26, 43, 0.13);
+  --line-strong: rgba(14, 26, 43, 0.3);
+  --accent: #2453a6;
+  --accent-strong: #17427f;
+  --accent-wash: #e3ebf8;
 
-  --ok: #1f6a4d;
-  --ok-wash: #e2efe7;
-  --info: #2b5590;
-  --info-wash: #e3eaf5;
-  --warm: #8a5a12;
-  --warm-wash: #f6ecd9;
+  --ok: #16704f;
+  --ok-wash: #e1f0e8;
+  --info: #55409f;
+  --info-wash: #eae6f8;
+  --accepted: #0f6a6a;
+  --accepted-wash: #ddefee;
 
-  --shadow: 0 1px 2px rgba(21, 32, 44, 0.04), 0 12px 30px rgba(21, 32, 44, 0.06);
+  --shadow: 0 1px 2px rgba(14, 26, 43, 0.05), 0 12px 30px rgba(14, 26, 43, 0.07);
 
   --radius-sm: 0.4rem;
   --radius-md: 0.7rem;
@@ -41,7 +49,7 @@
   --rail: 14rem;
   --rail-gap: 2.5rem;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
     Georgia, ui-serif, serif;
@@ -52,26 +60,26 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --paper: #101821;
-  --surface: #16202b;
-  --tint: #141e28;
-  --ink: #e9eef3;
-  --ink-soft: #bfcad4;
-  --ink-faint: #9dabb8;
-  --line: rgba(233, 238, 243, 0.16);
-  --line-strong: rgba(233, 238, 243, 0.34);
-  --accent: #f0906b;
-  --accent-strong: #f6a988;
-  --accent-wash: #2e1d16;
+  --paper: #0c1421;
+  --surface: #121d2c;
+  --tint: #101a28;
+  --ink: #e8eef6;
+  --ink-soft: #b5c2d1;
+  --ink-faint: #93a1b4;
+  --line: rgba(232, 238, 246, 0.16);
+  --line-strong: rgba(232, 238, 246, 0.34);
+  --accent: #83aaf0;
+  --accent-strong: #a3c1f7;
+  --accent-wash: #17253d;
 
-  --ok: #6fc79e;
-  --ok-wash: #163025;
-  --info: #8fb3e8;
-  --info-wash: #182636;
-  --warm: #d9ab60;
-  --warm-wash: #2d2415;
+  --ok: #66c9a0;
+  --ok-wash: #10291f;
+  --info: #ab9bf2;
+  --info-wash: #1d1a33;
+  --accepted: #5fbcb6;
+  --accepted-wash: #0e2828;
 
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 34px rgba(0, 0, 0, 0.28);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.34), 0 14px 34px rgba(0, 0, 0, 0.3);
 }
 
 /* 2. Base --------------------------------------------------------------- */
@@ -130,6 +138,7 @@ h4 {
   font-size: 1.05rem;
   font-weight: 600;
   line-height: 1.35;
+  letter-spacing: -0.005em;
 }
 
 p {
@@ -249,7 +258,7 @@ button {
 }
 
 .masthead.is-scrolled {
-  box-shadow: 0 1px 12px rgba(21, 32, 44, 0.07);
+  box-shadow: 0 1px 12px rgba(14, 26, 43, 0.08);
 }
 
 [data-theme="dark"] .masthead.is-scrolled {
@@ -954,8 +963,8 @@ button {
 }
 
 .status-accepted {
-  color: var(--warm);
-  background: var(--warm-wash);
+  color: var(--accepted);
+  background: var(--accepted-wash);
 }
 
 .status-progress {
@@ -1063,11 +1072,11 @@ button {
 }
 
 [data-theme="dark"] .button {
-  color: #16202b;
+  color: #0c1421;
 }
 
 [data-theme="dark"] .button:hover {
-  color: #16202b;
+  color: #0c1421;
 }
 
 .text-link {

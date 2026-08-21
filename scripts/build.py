@@ -35,10 +35,10 @@ PORTRAIT_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp", ".avif")
 PORTRAIT_MAX_WIDTH = 720
 
 CARD_SIZE = (1200, 630)
-INK = "#16202c"
-ACCENT = "#a8452a"
-SLATE = "#5c6773"
-PAPER = "#faf7f2"
+INK = "#0e1a2b"
+ACCENT = "#2453a6"
+SLATE = "#5b6979"
+PAPER = "#f7f9fc"
 
 
 def load_profile(path: Path = CONTENT_PATH) -> dict[str, Any]:
@@ -256,8 +256,8 @@ def _paste_portrait(card: Image.Image, portrait: dict[str, Any]) -> bool:
 def _draw_monogram(draw: ImageDraw.ImageDraw, initials: str) -> None:
     """Draw a calm typographic mark when no portrait is available."""
 
-    draw.rounded_rectangle(CARD_PORTRAIT_BOX, radius=28, fill="#f2ece2")
-    draw.rounded_rectangle(CARD_PORTRAIT_BOX, radius=28, outline="#ddd2c2", width=2)
+    draw.rounded_rectangle(CARD_PORTRAIT_BOX, radius=28, fill="#e9eef7")
+    draw.rounded_rectangle(CARD_PORTRAIT_BOX, radius=28, outline="#cfdaeb", width=2)
     font = _font(132, bold=True)
     box = draw.textbbox((0, 0), initials, font=font)
     x = 950 - (box[2] - box[0]) / 2 - box[0]
@@ -282,7 +282,7 @@ def make_social_card(profile: dict[str, Any], path: Path = SOCIAL_CARD_PATH) -> 
     draw = ImageDraw.Draw(card)
 
     draw.rectangle((0, 0, 16, CARD_SIZE[1]), fill=ACCENT)
-    draw.line((78, 150, 700, 150), fill="#ded4c6", width=2)
+    draw.line((78, 150, 700, 150), fill="#d3dded", width=2)
 
     name = _profile_text(profile, ("name",), "Mohammadamin Alibakhshi")
     initials = _profile_text(profile, ("initials",), "MA")

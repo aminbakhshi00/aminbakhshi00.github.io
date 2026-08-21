@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="favicon-title">
   <title id="favicon-title">MA monogram</title>
-  <rect width="64" height="64" rx="14" fill="#15202c"/>
-  <g fill="none" stroke="#faf7f2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="64" height="64" rx="14" fill="#0e1a2b"/>
+  <g fill="none" stroke="#f7f9fc" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
     <path d="M13 42V22l9.5 12L32 22v20"/>
     <path d="m36 42 7.5-20L51 42M38.8 35.5h9.4"/>
   </g>
-  <rect x="13" y="49" width="38" height="3" rx="1.5" fill="#c2542f"/>
+  <rect x="13" y="49" width="38" height="3" rx="1.5" fill="#6f9ceb"/>
 </svg>

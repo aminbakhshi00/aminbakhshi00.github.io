@@ -57,10 +57,21 @@ a sanitized PDF first if one is ever wanted.
 - **Vanilla CSS and JavaScript** for layout, dark mode, and the mobile menu.
   Every page is complete without JavaScript; the script only adds the theme
   toggle, the mobile menu, and the footer year.
+- **Inter** (self-hosted variable woff2, 48 KB, SIL OFL) for body text, with a
+  system serif stack for headings. Nothing is fetched from Google Fonts.
 - **Playwright, pytest, Axe, Beautiful Soup, djLint, and livereload** for local
   preview and checks.
 
 No frameworks, no CDN requests, no trackers, no build step on the server.
+
+### Colors
+
+The palette lives entirely in the `:root` and `[data-theme="dark"]` token blocks
+at the top of `assets/css/styles.css`: cool neutrals, a deep blue accent
+(`#2453a6`, `#83aaf0` in dark), and green/violet/teal status chips. Change a
+token and it propagates everywhere. Three files carry matching colors by hand —
+`assets/images/favicon.svg`, the social-card constants in `scripts/build.py`,
+and the `theme-color` meta tags in `templates/base.html.j2`.
 
 ## Local environment
 

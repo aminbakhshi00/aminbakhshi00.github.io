@@ -26,6 +26,9 @@
     // Applied before first paint so the chosen theme never flashes.
     (() => {
       document.documentElement.classList.add("js");
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("calm");
+      }
       try {
         const saved = localStorage.getItem("theme");
         if (saved === "dark" || saved === "light") {

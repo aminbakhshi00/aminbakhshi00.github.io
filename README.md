@@ -15,6 +15,9 @@ rendered from Jinja templates into plain HTML, CSS, and vanilla JavaScript.
 | CV                | `cv.html`           | Education, appointments, teaching, honors, skills         |
 | Not found         | `404.html`          | Served by GitHub Pages for unknown paths                  |
 
+The home page also carries an interactive simulation; see
+[Interactive parts](#interactive-parts).
+
 The home page leads with the person: who I am, what I work on, and how to get
 in touch. Projects and publications have their own pages so the front page stays
 short.
@@ -62,9 +65,11 @@ a sanitized PDF first if one is ever wanted.
 - **Jinja** renders `templates/base.html.j2` plus one template per page.
 - **PyYAML** keeps content separate from layout.
 - **Pillow** builds the Open Graph card and reads portrait dimensions.
-- **Vanilla CSS and JavaScript** for layout, dark mode, and the mobile menu.
-  Every page is complete without JavaScript; the script only adds the theme
-  toggle, the mobile menu, and the footer year.
+- **Vanilla CSS and JavaScript** for layout, dark mode, the mobile menu, and
+  the interactive parts below. Every page is complete without JavaScript.
+- **GSAP and ScrollTrigger** (3.15.1) for timing and scroll on the home page
+  only. Both files are in `assets/js/vendor/`, about 46 KB compressed, under
+  GSAP's [standard license](https://gsap.com/standard-license).
 - **Inter** for every piece of type on the site — headings, body, labels — set
   apart by weight, size, tracking, and case rather than by mixing families. The
   browser gets one self-hosted variable woff2 (48 KB, SIL OFL, weights 100–900);
@@ -73,7 +78,29 @@ a sanitized PDF first if one is ever wanted.
 - **Playwright, pytest, Axe, Beautiful Soup, djLint, and livereload** for local
   preview and checks.
 
-No frameworks, no CDN requests, no trackers, no build step on the server.
+No CDN requests, no trackers, no build step on the server.
+
+### Interactive parts
+
+| Where | What it does | File |
+| ----- | ------------ | ---- |
+| Home, top | A word drawn in dots, one per integer of a wave simulation. It runs forward, then backward, and returns to its exact starting state. | `assets/js/home.js` |
+| Home, "How do you run a simulation backward?" | Scroll position is simulated time. Scrolling up steps the simulation back. | `assets/js/home.js` |
+| Research, area cards | One small drawing per area; it plays when the pointer enters the card. | `assets/js/research.js` |
+| Research, topics | Filters areas and projects by tag. | `assets/js/research.js` |
+
+The simulation is in `assets/js/field.js`. It keeps two frames of 32-bit
+integers and applies the same update rule in both directions, so no history is
+stored. The counts on the page ("0 of 33,120 integers changed", the float and
+fixed-precision comparison, the memory figures) are computed in the visitor's
+browser, not typed in. The demo is an undamped wave and an illustration only; it
+is not the REMAT integrator.
+
+To change the word, edit `field.word` in `content/profile.yaml`; the scroll text
+is under `story` in the same file. A tag appears in the topic filter once two
+entries share it. Blue always means time running forward, and orange
+(`--rewind`) time running backward. With reduced motion switched on, nothing
+moves by itself.
 
 ### Colors
 
@@ -105,9 +132,10 @@ make portrait    # regenerate the portrait from content/portrait-source.png
 make previews    # browser captures of every page into previews/
 ```
 
-`make test` runs 52 checks, including an Axe accessibility audit of every page
-in both light and dark themes, and a no-horizontal-overflow check at 320, 768,
-and 1440 pixels wide.
+`make test` runs 70 checks, including an Axe accessibility audit of every page
+in both light and dark themes, a no-horizontal-overflow check at 320, 768, and
+1440 pixels wide, and checks that the simulation reverses to the exact integers
+it started from and that the scroll text stays readable on small screens.
 
 ## Publishing
 

@@ -61,6 +61,37 @@
   markScroll();
   window.addEventListener("scroll", markScroll, { passive: true });
 
+  /* Reveals -------------------------------------------------------------- */
+
+  const revealable =
+    ".band .section-title, .band .prose > p, .band-tint .interest-list li, .news-list li, " +
+    ".area, .project, .publication, .entry, .skill-group, .next-page";
+
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const arriving = entries.filter((entry) => entry.isIntersecting);
+        arriving.forEach(({ target }, index) => {
+          observer.unobserve(target);
+          target.style.setProperty("--wait", `${index * 70}ms`);
+          target.classList.add("is-shown");
+          target.addEventListener(
+            "transitionend",
+            () => target.classList.remove("reveal", "is-shown"),
+            { once: true },
+          );
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    for (const element of document.querySelectorAll(revealable)) {
+      // Anything already on screen stays put, so nothing flashes on load.
+      if (element.getBoundingClientRect().top < window.innerHeight) continue;
+      element.classList.add("reveal");
+      observer.observe(element);
+    }
+  }
+
   /* Footer --------------------------------------------------------------- */
 
   if (yearField) yearField.textContent = String(new Date().getFullYear());

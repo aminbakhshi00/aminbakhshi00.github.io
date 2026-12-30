@@ -108,6 +108,57 @@ about:
     that is reversible computing, surrogate modeling, or monitoring real
     structures.
 
+# The interactive field at the top of the home page. The word is drawn in dots,
+# one per simulation cell; any short word works.
+field:
+  word: "reversible"
+  caption: >-
+    Each dot is one integer in a wave simulation. Time runs forward, then
+    backward, and every integer returns to exactly where it started.
+  hint: "Touch the word to disturb it."
+
+# The scroll sequence on the home page. The step ids are used by assets/js/home.js.
+# `live` is shown only while the simulation is actually running with the scroll.
+story:
+  kicker: "What I work on"
+  heading: "How do you run a simulation backward?"
+  steps:
+    - id: "forward"
+      title: "Forward is easy."
+      text: >-
+        A pulse crosses a plate and scatters off a hole. Each new state is
+        computed from the ones just before it, so older states can be thrown
+        away.
+    - id: "store"
+      title: "Going back needs the past."
+      text: >-
+        Adjoint-based sensitivity analysis and optimization visit the same
+        states in reverse order. That normally means storing them, and the cost
+        grows with every step.
+    - id: "reverse"
+      title: "Or undo each step."
+      text: >-
+        If a step can be inverted exactly, its past can be recomputed instead of
+        stored.
+      live: >-
+        Scroll up and down: this page keeps two frames and works out the rest as
+        you move.
+    - id: "exact"
+      title: "Exactly, not approximately."
+      text: >-
+        In floating point, rounding leaves a residue after the round trip. In
+        fixed precision, with the rounding arranged to be invertible, nothing is
+        left.
+      live: "Your browser has just computed both."
+  closing:
+    heading: "A wave is the easy case."
+    text: >-
+      Viscoelastic and damaging materials remember everything that has happened
+      to them, so part of the state still has to be kept. I work on integrators
+      that retrace their own steps exactly, with compressed storage for what
+      remains.
+    note: "The plate is a simplified illustration, not the REMAT code."
+
 interests:
   - title: "AI and machine learning"
     detail: "Neural-network models — architecture, training, and optimization — built for engineering data."
@@ -137,6 +188,7 @@ news:
 research_areas:
   - title: "Reversible computational mechanics"
     period: "Current focus"
+    figure: "reversible"
     summary: >-
       Bit-reversible fixed-precision integration for history-dependent
       viscoelasticity. The aim is a time integrator that can be stepped
@@ -152,6 +204,7 @@ research_areas:
 
   - title: "Scientific machine learning"
     period: "Ongoing"
+    figure: "surrogate"
     summary: >-
       Machine-learning models developed for computational mechanics rather than
       applied to it after the fact, including CNN and LSTM surrogates that
@@ -167,6 +220,7 @@ research_areas:
 
   - title: "Adjoints, sensitivity, and optimization"
     period: "Ongoing"
+    figure: "adjoint"
     summary: >-
       Adjoint methods and sensitivity analysis for numerical simulation, and
       the storage and recomputation trade-offs that decide whether a
@@ -179,6 +233,7 @@ research_areas:
 
   - title: "Structural health monitoring"
     period: "Master's research"
+    figure: "monitoring"
     summary: >-
       Damage detection and localization on a bridge structure from ordinary
       video, using computer vision to turn recorded motion into modal
@@ -211,7 +266,7 @@ project_groups:
           CNN and LSTM surrogate models standing in for microscale simulations
           in multiscale progressive damage analysis of fiber-reinforced
           composites, published as a two-stage sequential model.
-        tags: ["PyTorch", "CNN", "LSTM", "Multiscale simulation"]
+        tags: ["PyTorch", "CNN", "LSTM", "Surrogate modeling", "Multiscale simulation"]
         url: "https://preserve.lehigh.edu/system/files/derivatives/coverpage/452002.pdf"
         url_label: "Read the thesis"
 
@@ -222,7 +277,7 @@ project_groups:
           A framework for detecting and localizing damage on a bridge structure
           from video, combining optical flow, digital image correlation, and
           blind source separation for operational modal analysis.
-        tags: ["OpenCV", "Digital image correlation", "Blind source separation"]
+        tags: ["Computer vision", "OpenCV", "Digital image correlation", "Blind source separation"]
 
   - title: "Code and coursework"
     intro: "Projects from two advanced machine learning courses taught by my advisor, Prof. Martin T. Hagan."
@@ -244,7 +299,7 @@ project_groups:
           Five-class multi-label chest X-ray classification with a pretrained
           DenseNet121, using MixUp, staged fine-tuning, and threshold tuning to
           hold up macro F1 under class imbalance.
-        tags: ["PyTorch", "DenseNet121", "Medical imaging"]
+        tags: ["PyTorch", "CNN", "DenseNet121", "Medical imaging"]
         url: "https://github.com/aminbakhshi00/ChestXRay-CNN-Classifier"
         url_label: "View on GitHub"
 
@@ -255,7 +310,7 @@ project_groups:
           An earlier fully connected model for the same five-class chest X-ray
           task, used to study how learned representations behave on medical
           images.
-        tags: ["PyTorch", "Classification"]
+        tags: ["PyTorch", "Classification", "Medical imaging"]
         url: "https://github.com/aminbakhshi00/ChestXRay-NeuralNet-Classifier"
         url_label: "View on GitHub"
 
@@ -265,7 +320,7 @@ project_groups:
         summary: >-
           Semantic segmentation for autonomous driving scenes using a dilated
           convolutional network.
-        tags: ["PyTorch", "Semantic segmentation"]
+        tags: ["PyTorch", "CNN", "Semantic segmentation"]
         url: "https://github.com/aminbakhshi00/Dilated-CNN-Road-Segmentation"
         url_label: "View on GitHub"
 

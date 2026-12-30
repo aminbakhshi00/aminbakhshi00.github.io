@@ -26,6 +26,9 @@
     // Applied before first paint so the chosen theme never flashes.
     (() => {
       document.documentElement.classList.add("js");
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("calm");
+      }
       try {
         const saved = localStorage.getItem("theme");
         if (saved === "dark" || saved === "light") {
@@ -36,6 +39,17 @@
       } catch (error) {
         // The site stays usable when storage is unavailable.
       }
+    })();
+  </script>
+  <script>
+    // Reserve room for the simulation before first paint, and give it back if
+    // the scripts never start.
+    (() => {
+      const root = document.documentElement;
+      root.classList.add("sim");
+      addEventListener("load", () => {
+        setTimeout(() => window.reversible || root.classList.remove("sim"), 4000);
+      });
     })();
   </script>
   <script type="application/ld+json">
@@ -101,12 +115,10 @@
   </header>
 
   <main id="main">
-    <section class="intro">
-      <div class="shell intro-grid">
-        <div class="intro-portrait">
-          <img src="assets/images/portrait.jpg" width="480" height="480" alt="Mohammadamin Alibakhshi">
-        </div>
+    <section class="intro" data-hero>
+      <canvas class="field-canvas" aria-hidden="true" data-field data-word="reversible"></canvas>
 
+      <div class="shell intro-grid">
         <div class="intro-copy">
           <p class="intro-eyebrow">PhD Student and Research Assistant</p>
           <h1>Mohammadamin Alibakhshi</h1>
@@ -130,6 +142,21 @@
             </li>
           </ul>
         </div>
+
+        <div class="intro-portrait">
+          <img src="assets/images/portrait.jpg" width="480" height="480" alt="Mohammadamin Alibakhshi">
+        </div>
+      </div>
+
+      <div class="field-slot" data-field-slot></div>
+
+      <div class="shell field-console" data-field-console>
+        <p class="field-caption">Each dot is one integer in a wave simulation. Time runs forward, then backward, and every integer returns to exactly where it started. <span class="field-hint">Touch the word to disturb it.</span></p>
+        <p class="field-readout">
+          <span class="field-step" aria-hidden="true">Step <b data-field-step>0</b></span>
+          <span data-field-result></span>
+        </p>
+        <button class="field-button" type="button" data-field-button>Run it again</button>
       </div>
     </section>
 
@@ -142,6 +169,77 @@
           <p>Before Oklahoma State I completed two master's degrees. At Lehigh University I developed CNN and LSTM surrogate models for progressive damage analysis in fiber-reinforced composites, standing in for expensive microscale simulations inside a multiscale scheme. At the University of Tehran I worked on structural health monitoring from video, combining optical flow, digital image correlation, and blind source separation to detect and localize damage on a bridge structure.</p>
           <p>The same question runs through all of it: how much information does a simulation actually need to keep, and what can be recomputed instead? I care about research other people can pick up and run, which in practice means readable code, reproducible workflows, and writing that does not hide the details.</p>
           <p>I am always glad to hear from people working on related problems, whether that is reversible computing, surrogate modeling, or monitoring real structures. The fastest way to reach me is <a href="mailto:malibak@okstate.edu">malibak@okstate.edu</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="story" aria-labelledby="story-heading" data-story>
+      <div class="shell story-head">
+        <p class="kicker">What I work on</p>
+        <h2 id="story-heading">How do you run a simulation backward?</h2>
+      </div>
+
+      <div class="shell story-track" data-story-track>
+        <ol class="story-steps">
+          <li class="story-step" data-story-step="forward">
+            <h3>Forward is easy.</h3>
+            <p>A pulse crosses a plate and scatters off a hole. Each new state is computed from the ones just before it, so older states can be thrown away.</p>
+          </li>
+          <li class="story-step" data-story-step="store">
+            <h3>Going back needs the past.</h3>
+            <p>Adjoint-based sensitivity analysis and optimization visit the same states in reverse order. That normally means storing them, and the cost grows with every step.</p>
+          </li>
+          <li class="story-step" data-story-step="reverse">
+            <h3>Or undo each step.</h3>
+            <p>If a step can be inverted exactly, its past can be recomputed instead of stored. <span class="story-live">Scroll up and down: this page keeps two frames and works out the rest as you move.</span></p>
+          </li>
+          <li class="story-step" data-story-step="exact">
+            <h3>Exactly, not approximately.</h3>
+            <p>In floating point, rounding leaves a residue after the round trip. In fixed precision, with the rounding arranged to be invertible, nothing is left. <span class="story-live">Your browser has just computed both.</span></p>
+          </li>
+        </ol>
+
+        <p class="visually-hidden" data-story-summary></p>
+
+        <div class="story-stage" data-story-stage aria-hidden="true">
+          <div class="stage-inner">
+            <p class="stage-clock"><span>Step</span> <b data-story-clock>0</b> <span class="stage-direction" data-story-direction></span></p>
+            <div class="stage-screen">
+              <canvas class="stage-plate" data-story-plate></canvas>
+              <div class="stage-proof" data-story-proof>
+                <figure>
+                  <canvas data-story-float></canvas>
+                  <figcaption><b data-story-float-count></b> <span data-story-float-label></span></figcaption>
+                </figure>
+                <figure>
+                  <canvas data-story-fixed></canvas>
+                  <figcaption><b data-story-fixed-count></b> <span data-story-fixed-label></span></figcaption>
+                </figure>
+              </div>
+            </div>
+            <dl class="stage-memory">
+              <div class="memory-row memory-all">
+                <dt>Storing every step</dt>
+                <dd><span class="memory-bar"><i data-story-all-bar></i></span><b data-story-all></b></dd>
+              </div>
+              <div class="memory-row memory-two">
+                <dt>Recomputing the past</dt>
+                <dd><span class="memory-bar"><i data-story-two-bar></i></span><b data-story-two></b></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="shell story-close">
+        <h3>A wave is the easy case.</h3>
+        <div>
+          <p>Viscoelastic and damaging materials remember everything that has happened to them, so part of the state still has to be kept. I work on integrators that retrace their own steps exactly, with compressed storage for what remains.</p>
+          <p class="story-actions">
+            <a class="button" href="research.html">See the research</a>
+            <a class="text-link" href="https://github.com/bdgiffin/remat" target="_blank" rel="noopener noreferrer">REMAT on GitHub</a>
+          </p>
+          <p class="story-note">The plate is a simplified illustration, not the REMAT code.</p>
         </div>
       </div>
     </section>
@@ -250,5 +348,8 @@
   </footer>
 
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/vendor/gsap.min.js" defer onerror="document.documentElement.classList.remove('sim')"></script>
+  <script src="assets/js/vendor/ScrollTrigger.min.js" defer onerror="document.documentElement.classList.remove('sim')"></script>
+  <script src="assets/js/home.js" type="module" onerror="document.documentElement.classList.remove('sim')"></script>
 </body>
 </html>

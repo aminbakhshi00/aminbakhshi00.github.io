@@ -26,6 +26,9 @@
     // Applied before first paint so the chosen theme never flashes.
     (() => {
       document.documentElement.classList.add("js");
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("calm");
+      }
       try {
         const saved = localStorage.getItem("theme");
         if (saved === "dark" || saved === "light") {
@@ -87,11 +90,28 @@
       </div>
     </section>
 
-    <section class="band" aria-labelledby="areas-heading">
+    <section class="topics" aria-labelledby="topics-heading" data-topics hidden>
+      <div class="shell topics-inner">
+        <h2 class="topics-title" id="topics-heading">Filter by topic</h2>
+        <ul class="topics-list">
+          <li><button class="topic" type="button" aria-pressed="false" data-topic="CNN">CNN <span class="topic-count">4</span></button></li>
+          <li><button class="topic" type="button" aria-pressed="false" data-topic="PyTorch">PyTorch <span class="topic-count">4</span></button></li>
+          <li><button class="topic" type="button" aria-pressed="false" data-topic="Viscoelasticity">Viscoelasticity <span class="topic-count">2</span></button></li>
+          <li><button class="topic" type="button" aria-pressed="false" data-topic="Surrogate modeling">Surrogate modeling <span class="topic-count">2</span></button></li>
+          <li><button class="topic" type="button" aria-pressed="false" data-topic="LSTM">LSTM <span class="topic-count">2</span></button></li>
+          <li><button class="topic" type="button" aria-pressed="false" data-topic="Computer vision">Computer vision <span class="topic-count">2</span></button></li>
+          <li><button class="topic" type="button" aria-pressed="false" data-topic="Medical imaging">Medical imaging <span class="topic-count">2</span></button></li>
+        </ul>
+        <p class="topics-status" role="status" data-topics-status></p>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="areas-heading" data-topic-section>
       <div class="shell rail-grid">
         <h2 class="section-title" id="areas-heading">Areas</h2>
         <div class="area-list">
-          <article class="area">
+          <article class="area" data-tags="Viscoelasticity|Reversible integration|Entropy coding">
+            <canvas class="area-figure" aria-hidden="true" data-figure="reversible"></canvas>
             <div class="area-head">
               <p class="area-meta">
                 <span class="area-index">01</span>
@@ -109,7 +129,8 @@
 <li class="tag">Viscoelasticity</li><li class="tag">Reversible integration</li><li class="tag">Entropy coding</li>            </ul>
             <a class="text-link" href="https://github.com/bdgiffin/remat" target="_blank" rel="noopener noreferrer">REMAT on GitHub</a>
           </article>
-          <article class="area">
+          <article class="area" data-tags="Surrogate modeling|CNN|LSTM">
+            <canvas class="area-figure" aria-hidden="true" data-figure="surrogate"></canvas>
             <div class="area-head">
               <p class="area-meta">
                 <span class="area-index">02</span>
@@ -127,7 +148,8 @@
 <li class="tag">Surrogate modeling</li><li class="tag">CNN</li><li class="tag">LSTM</li>            </ul>
             <a class="text-link" href="https://doi.org/10.1088/3049-4761/ae565d" target="_blank" rel="noopener noreferrer">Journal article</a>
           </article>
-          <article class="area">
+          <article class="area" data-tags="Adjoint methods|Sensitivity analysis|Optimization">
+            <canvas class="area-figure" aria-hidden="true" data-figure="adjoint"></canvas>
             <div class="area-head">
               <p class="area-meta">
                 <span class="area-index">03</span>
@@ -144,7 +166,8 @@
             <ul class="tag-list" aria-label="Topics">
 <li class="tag">Adjoint methods</li><li class="tag">Sensitivity analysis</li><li class="tag">Optimization</li>            </ul>
           </article>
-          <article class="area">
+          <article class="area" data-tags="Computer vision|Damage detection|Modal analysis">
+            <canvas class="area-figure" aria-hidden="true" data-figure="monitoring"></canvas>
             <div class="area-head">
               <p class="area-meta">
                 <span class="area-index">04</span>
@@ -165,13 +188,13 @@
       </div>
     </section>
 
-    <section class="band band-tint" aria-labelledby="group-1">
+    <section class="band band-tint" aria-labelledby="group-1" data-topic-section>
       <div class="shell rail-grid">
         <h2 class="section-title" id="group-1">Research projects</h2>
         <div>
           <p class="section-intro">Doctoral and thesis work, with the code and publications that came out of it.</p>
           <div class="project-list">
-            <article class="project">
+            <article class="project" data-tags="C++|Viscoelasticity|Reversible computing">
               <p class="project-meta">
                 <span class="project-period">Fall 2025 – present</span>
                 <span class="project-role">Doctoral research, Oklahoma State University</span>
@@ -184,7 +207,7 @@
                 <a class="text-link" href="https://github.com/bdgiffin/remat" target="_blank" rel="noopener noreferrer">View the codebase</a>
               </div>
             </article>
-            <article class="project">
+            <article class="project" data-tags="PyTorch|CNN|LSTM|Surrogate modeling|Multiscale simulation">
               <p class="project-meta">
                 <span class="project-period">Fall 2023 – Spring 2025</span>
                 <span class="project-role">Master's thesis, Lehigh University</span>
@@ -193,11 +216,11 @@
                 <h3>Surrogate models for progressive damage in composites</h3>
                 <p>CNN and LSTM surrogate models standing in for microscale simulations in multiscale progressive damage analysis of fiber-reinforced composites, published as a two-stage sequential model.</p>
                 <ul class="tag-list" aria-label="Tools and topics">
-<li class="tag">PyTorch</li><li class="tag">CNN</li><li class="tag">LSTM</li><li class="tag">Multiscale simulation</li>                </ul>
+<li class="tag">PyTorch</li><li class="tag">CNN</li><li class="tag">LSTM</li><li class="tag">Surrogate modeling</li><li class="tag">Multiscale simulation</li>                </ul>
                 <a class="text-link" href="https://preserve.lehigh.edu/system/files/derivatives/coverpage/452002.pdf" target="_blank" rel="noopener noreferrer">Read the thesis</a>
               </div>
             </article>
-            <article class="project">
+            <article class="project" data-tags="Computer vision|OpenCV|Digital image correlation|Blind source separation">
               <p class="project-meta">
                 <span class="project-period">2020 – 2023</span>
                 <span class="project-role">Master's thesis, University of Tehran</span>
@@ -206,20 +229,20 @@
                 <h3>Video-based structural health monitoring</h3>
                 <p>A framework for detecting and localizing damage on a bridge structure from video, combining optical flow, digital image correlation, and blind source separation for operational modal analysis.</p>
                 <ul class="tag-list" aria-label="Tools and topics">
-<li class="tag">OpenCV</li><li class="tag">Digital image correlation</li><li class="tag">Blind source separation</li>                </ul>
+<li class="tag">Computer vision</li><li class="tag">OpenCV</li><li class="tag">Digital image correlation</li><li class="tag">Blind source separation</li>                </ul>
               </div>
             </article>
           </div>
         </div>
       </div>
     </section>
-    <section class="band" aria-labelledby="group-2">
+    <section class="band" aria-labelledby="group-2" data-topic-section>
       <div class="shell rail-grid">
         <h2 class="section-title" id="group-2">Code and coursework</h2>
         <div>
           <p class="section-intro">Projects from two advanced machine learning courses taught by my advisor, Prof. Martin T. Hagan.</p>
           <div class="project-list">
-            <article class="project">
+            <article class="project" data-tags="Python|From scratch">
               <p class="project-meta">
                 <span class="project-period">2026</span>
                 <span class="project-role">Advanced machine learning coursework</span>
@@ -232,7 +255,7 @@
                 <a class="text-link" href="https://github.com/aminbakhshi00/NeuroZero" target="_blank" rel="noopener noreferrer">View on GitHub</a>
               </div>
             </article>
-            <article class="project">
+            <article class="project" data-tags="PyTorch|CNN|DenseNet121|Medical imaging">
               <p class="project-meta">
                 <span class="project-period">2026</span>
                 <span class="project-role">Advanced machine learning coursework</span>
@@ -241,11 +264,11 @@
                 <h3>Chest X-ray CNN classifier</h3>
                 <p>Five-class multi-label chest X-ray classification with a pretrained DenseNet121, using MixUp, staged fine-tuning, and threshold tuning to hold up macro F1 under class imbalance.</p>
                 <ul class="tag-list" aria-label="Tools and topics">
-<li class="tag">PyTorch</li><li class="tag">DenseNet121</li><li class="tag">Medical imaging</li>                </ul>
+<li class="tag">PyTorch</li><li class="tag">CNN</li><li class="tag">DenseNet121</li><li class="tag">Medical imaging</li>                </ul>
                 <a class="text-link" href="https://github.com/aminbakhshi00/ChestXRay-CNN-Classifier" target="_blank" rel="noopener noreferrer">View on GitHub</a>
               </div>
             </article>
-            <article class="project">
+            <article class="project" data-tags="PyTorch|Classification|Medical imaging">
               <p class="project-meta">
                 <span class="project-period">2026</span>
                 <span class="project-role">Advanced machine learning coursework</span>
@@ -254,11 +277,11 @@
                 <h3>Chest X-ray neural-network classifier</h3>
                 <p>An earlier fully connected model for the same five-class chest X-ray task, used to study how learned representations behave on medical images.</p>
                 <ul class="tag-list" aria-label="Tools and topics">
-<li class="tag">PyTorch</li><li class="tag">Classification</li>                </ul>
+<li class="tag">PyTorch</li><li class="tag">Classification</li><li class="tag">Medical imaging</li>                </ul>
                 <a class="text-link" href="https://github.com/aminbakhshi00/ChestXRay-NeuralNet-Classifier" target="_blank" rel="noopener noreferrer">View on GitHub</a>
               </div>
             </article>
-            <article class="project">
+            <article class="project" data-tags="PyTorch|CNN|Semantic segmentation">
               <p class="project-meta">
                 <span class="project-period">2026</span>
                 <span class="project-role">Advanced machine learning coursework</span>
@@ -267,7 +290,7 @@
                 <h3>Dilated CNN road segmentation</h3>
                 <p>Semantic segmentation for autonomous driving scenes using a dilated convolutional network.</p>
                 <ul class="tag-list" aria-label="Tools and topics">
-<li class="tag">PyTorch</li><li class="tag">Semantic segmentation</li>                </ul>
+<li class="tag">PyTorch</li><li class="tag">CNN</li><li class="tag">Semantic segmentation</li>                </ul>
                 <a class="text-link" href="https://github.com/aminbakhshi00/Dilated-CNN-Road-Segmentation" target="_blank" rel="noopener noreferrer">View on GitHub</a>
               </div>
             </article>
@@ -318,5 +341,6 @@
   </footer>
 
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/research.js" type="module"></script>
 </body>
 </html>

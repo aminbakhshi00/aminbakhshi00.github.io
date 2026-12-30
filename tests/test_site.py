@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import threading
+import time
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -16,7 +18,7 @@ import yaml
 from axe_playwright_python.sync_playwright import Axe
 from bs4 import BeautifulSoup, Tag
 from PIL import Image
-from playwright.sync_api import Browser, Page
+from playwright.sync_api import Browser, Page, Route, expect
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -325,6 +327,17 @@ def test_automated_accessibility_audit(
     assert results.violations_count == 0, results.response.get("violations", [])
 
 
+@pytest.mark.parametrize("name", NAV_PAGES)
+def test_reveals_leave_nothing_hidden(page: Page, site_url: str, name: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 900})
+    _open_page_without_errors(page, f"{site_url}/{name}")
+    height = page.evaluate("document.documentElement.scrollHeight")
+    for top in range(0, height + 900, 600):
+        page.evaluate("(top) => scrollTo({ top, behavior: 'instant' })", top)
+        page.wait_for_timeout(60)
+    expect(page.locator(".reveal")).to_have_count(0, timeout=5_000)
+
+
 def test_mobile_menu_and_theme_toggle(page: Page, site_url: str) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     _open_page_without_errors(page, f"{site_url}/index.html")
@@ -354,6 +367,260 @@ def test_mobile_menu_and_theme_toggle(page: Page, site_url: str) -> None:
     page.locator("[data-navigation] a", has_text="Research").click()
     page.wait_for_load_state("networkidle")
     assert page.locator("html").get_attribute("data-theme") == after
+
+
+REVERSIBILITY = """
+async () => {
+  const { WaveField, UNIT, floatRoundTrip } = await import("/assets/js/field.js");
+  const [cols, rows] = [120, 70];
+  const blocked = new Uint8Array(cols * rows);
+  for (let i = 0; i < blocked.length; i += 1) {
+    if (Math.hypot((i % cols) - 80, Math.floor(i / cols) - 35) < 9) blocked[i] = 1;
+  }
+  const field = new WaveField(cols, rows, { blocked, freeEdges: true });
+  const initial = Int32Array.from(blocked, (_, i) => (i % cols > 20 && i % cols < 34 ? UNIT : 0));
+  field.load(initial);
+  field.seek(700);
+  const moved = field.mismatches();
+  // Inputs added along the way, including past the edge and after a partial reversal.
+  field.push(10, 10, 3, UNIT);
+  field.push(119, 0, 4, -UNIT);
+  field.seek(900);
+  field.seek(300);
+  field.push(60, 35, 3, UNIT);
+  field.seek(1100);
+  field.seek(0);
+  const trip = floatRoundTrip(field, 700);
+  let slice = trip.next();
+  while (!slice.done) slice = trip.next();
+  return {
+    moved,
+    left: field.mismatches(),
+    inputs: field.inputs.length,
+    float: slice.value.mismatches,
+  };
+}
+"""
+
+
+def test_wave_field_reverses_exactly(page: Page, site_url: str) -> None:
+    """The claim made on the home page: every integer comes back."""
+
+    page.goto(f"{site_url}/404.html")
+    result = page.evaluate(REVERSIBILITY)
+    assert result["moved"] > 1000
+    assert result["left"] == 0
+    assert result["inputs"] == 0
+    assert result["float"] > 1000
+
+
+@pytest.mark.parametrize("webgl", (True, False))
+def test_home_field_returns_to_its_start(
+    page: Page, site_url: str, webgl: bool
+) -> None:
+    if not webgl:
+        page.add_init_script(
+            """
+            const real = HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+              return type.startsWith("webgl") ? null : real.call(this, type, ...rest);
+            };
+            """
+        )
+    # Scripts arrive late on a real connection; the sequence must still play.
+    def deliver_late(route: Route) -> None:
+        time.sleep(0.5)
+        route.continue_()
+
+    page.route("**/assets/js/home.js", deliver_late)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    _open_page_without_errors(page, f"{site_url}/index.html")
+    hero = page.locator("[data-hero]")
+    button = page.locator("[data-field-button]")
+    result = page.locator("[data-field-result]")
+    changed = re.compile(r"^0 of [\d,]+ integers changed$")
+
+    # The arrival sequence plays once, all the way out, and settles.
+    page.wait_for_function(
+        "Number(document.querySelector('[data-field-step]').textContent) >= 280",
+        timeout=10_000,
+    )
+    expect(result).to_have_text(changed, timeout=15_000)
+    expect(hero).to_have_attribute("data-time", "rest")
+
+    # A visitor's disturbance is undone as well.
+    box = page.locator("[data-field-slot]").bounding_box()
+    assert box is not None
+    page.mouse.move(box["x"] + 200, box["y"] + 40)
+    page.mouse.move(box["x"] + 700, box["y"] + 90, steps=12)
+    expect(hero).to_have_attribute("data-time", "forward")
+    expect(button).to_have_text("Reverse time")
+    button.click()
+    expect(hero).to_have_attribute("data-time", "backward")
+    # Moving on after the click does not cancel the reversal.
+    page.mouse.move(box["x"] + 600, box["y"] + 60, steps=6)
+    expect(hero).to_have_attribute("data-time", "backward")
+    expect(result).to_have_text(changed, timeout=15_000)
+
+
+def test_scroll_story_runs_forward_then_back(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 900})
+    _open_page_without_errors(page, f"{site_url}/index.html")
+    clock = page.locator("[data-story-clock]")
+    direction = page.locator("[data-story-direction]")
+
+    def scroll_to(progress: float) -> None:
+        page.evaluate(
+            """(progress) => {
+              const box = document.querySelector("[data-story-track]").getBoundingClientRect();
+              const top = scrollY + box.top + progress * (box.height - innerHeight);
+              scrollTo({ top, behavior: "instant" });
+            }""",
+            progress,
+        )
+
+    scroll_to(0.44)
+    expect(clock).to_have_text("640", timeout=10_000)
+    expect(direction).to_have_text("forward")
+    expect(page.locator("[data-story-all]")).to_have_text("49.6 MB")
+
+    scroll_to(1)
+    expect(clock).to_have_text("000", timeout=10_000)
+    expect(direction).to_have_text("backward")
+    expect(page.locator("[data-story-proof]")).to_be_visible()
+    expect(page.locator("[data-story-fixed-count]")).to_have_text("0")
+    assert int(page.locator("[data-story-float-count]").inner_text().replace(",", "")) > 1000
+
+    # Jumping straight past the turning point still reports the whole run.
+    page.evaluate("scrollTo({ top: 0, behavior: 'instant' })")
+    page.wait_for_timeout(900)
+    scroll_to(1)
+    expect(clock).to_have_text("000", timeout=10_000)
+    expect(page.locator("[data-story-all]")).to_have_text("49.6 MB")
+
+    # The dark section takes the masthead with it, and gives it back.
+    expect(page.locator("[data-header]")).to_have_class(re.compile("is-over-dark"))
+    page.evaluate("scrollTo({ top: 0, behavior: 'instant' })")
+    expect(page.locator("[data-header]")).not_to_have_class(re.compile("is-over-dark"))
+
+
+def test_reduced_motion_keeps_everything_still(page: Page, site_url: str) -> None:
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    _open_page_without_errors(page, f"{site_url}/index.html")
+    expect(page.locator("[data-story]")).to_have_class(re.compile("is-still"))
+    page.wait_for_timeout(1500)
+    expect(page.locator("[data-hero]")).to_have_attribute("data-time", "rest")
+    page.locator("[data-field-slot]").click()
+    page.wait_for_timeout(300)
+    expect(page.locator("[data-hero]")).to_have_attribute("data-time", "rest")
+    assert page.locator("[data-field-step]").inner_text() == "0"
+    expect(page.locator("[data-story-proof]")).to_be_visible()
+    # The memory figure belongs to the step shown next to it.
+    step = int(page.locator("[data-story-clock]").inner_text())
+    assert page.locator("[data-story-all]").inner_text() == f"{step * 176 * 110 * 4 / 1e6:.1f} MB"
+    assert page.locator(".reveal").count() == 0
+
+
+@pytest.mark.parametrize(
+    ("width", "height"), ((375, 553), (390, 844), (844, 390), (1024, 768), (1280, 680))
+)
+def test_story_text_is_never_covered(
+    page: Page, site_url: str, width: int, height: int
+) -> None:
+    """Every caption is fully readable, clear of the pinned plate, at some point."""
+
+    page.set_viewport_size({"width": width, "height": height})
+    _open_page_without_errors(page, f"{site_url}/index.html")
+    covered = page.evaluate(
+        """() => {
+          const stage = document.querySelector("[data-story-stage]");
+          const inner = stage.querySelector(".stage-inner");
+          const header = document.querySelector("[data-header]");
+          const track = document.querySelector("[data-story-track]");
+          const steps = [...document.querySelectorAll("[data-story-step]")];
+          const seen = new Set();
+          const top = scrollY + track.getBoundingClientRect().top - innerHeight;
+          for (let y = top; y < top + track.offsetHeight + innerHeight * 2; y += 12) {
+            scrollTo({ top: y, behavior: "instant" });
+            const plate = inner.getBoundingClientRect();
+            const bar = header.getBoundingClientRect().bottom;
+            for (const step of steps) {
+              const first = step.firstElementChild.getBoundingClientRect();
+              const last = step.lastElementChild.getBoundingClientRect();
+              const beside = first.right <= plate.left || first.left >= plate.right;
+              const clear = beside || first.top >= plate.bottom || last.bottom <= plate.top;
+              if (clear && first.top >= bar && last.bottom <= innerHeight) {
+                seen.add(step.dataset.storyStep);
+              }
+            }
+          }
+          return steps.map((step) => step.dataset.storyStep).filter((id) => !seen.has(id));
+        }"""
+    )
+    assert covered == []
+
+
+@pytest.mark.parametrize("blocked", ("vendor/gsap.min.js", "home.js"))
+def test_home_page_recovers_when_a_script_is_missing(
+    page: Page, site_url: str, blocked: str
+) -> None:
+    page.route(f"**/{blocked}", lambda route: route.abort())
+    page.goto(f"{site_url}/index.html")
+    expect(page.locator("html")).not_to_have_class(re.compile(r"\bsim\b"))
+    expect(page.locator("[data-story-stage]")).to_be_hidden()
+    expect(page.locator("[data-field-console]")).to_be_hidden()
+    expect(page.locator(".story-live").first).to_be_hidden()
+    expect(page.locator(".story-step h3").first).to_be_visible()
+
+
+def test_dots_keep_their_colors_without_webgl(page: Page, site_url: str) -> None:
+    page.goto(f"{site_url}/404.html")
+    pixels = page.evaluate(
+        """async () => {
+          const real = HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+            return type === "webgl" ? null : real.call(this, type, ...rest);
+          };
+          const { DotRenderer } = await import("/assets/js/field.js");
+          const canvas = document.createElement("canvas");
+          const dots = new DotRenderer(canvas, 2, 1);
+          dots.resize(16, 8);
+          dots.draw([1, -1], 1, {
+            crest: [10, 20, 30], trough: [200, 100, 50], lattice: [0, 0, 0],
+          });
+          const read = (x) => [...canvas.getContext("2d").getImageData(x, 4, 1, 1).data];
+          return [read(4), read(12)];
+        }"""
+    )
+    assert pixels == [[10, 20, 30, 255], [200, 100, 50, 255]]
+
+
+def test_topic_filter_shows_only_matching_entries(page: Page, site_url: str) -> None:
+    _open_page_without_errors(page, f"{site_url}/research.html")
+    entries = page.locator("[data-tags]")
+    total = entries.count()
+    topics = page.locator("[data-topic]")
+    assert topics.count() > 1
+
+    for index in range(topics.count()):
+        topic = topics.nth(index)
+        name = topic.get_attribute("data-topic")
+        stated = int(topic.locator(".topic-count").inner_text())
+        topic.click()
+        expect(topic).to_have_attribute("aria-pressed", "true")
+        visible = page.locator("[data-tags]:visible")
+        expect(visible).to_have_count(stated)
+        for entry in visible.all():
+            assert name in (entry.get_attribute("data-tags") or "").split("|")
+
+    # Choosing the same topic again clears the filter.
+    topics.last.click()
+    expect(page.locator("[data-tags]:visible")).to_have_count(total)
+
+    # A tag inside an entry works the same way.
+    page.locator("[data-tags] button.tag", has_text="LSTM").first.click()
+    expect(page.locator('[data-topic="LSTM"]')).to_have_attribute("aria-pressed", "true")
 
 
 def test_navigation_moves_between_pages(page: Page, site_url: str) -> None:

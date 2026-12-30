@@ -3,6 +3,17 @@
 {% block document_title %}{{ site.name }} · {{ site.department }}, {{ site.affiliation }}{% endblock %}
 
 {% block head_extra %}
+  <script>
+    // Reserve room for the simulation before first paint, and give it back if
+    // the scripts never start.
+    (() => {
+      const root = document.documentElement;
+      root.classList.add("sim");
+      addEventListener("load", () => {
+        setTimeout(() => window.reversible || root.classList.remove("sim"), 4000);
+      });
+    })();
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -36,16 +47,10 @@
 {% endblock %}
 
 {% block content %}
-    <section class="intro">
-      <div class="shell intro-grid">
-        <div class="intro-portrait">
-          {% if portrait %}
-          <img src="{{ portrait.src }}" width="{{ portrait.width }}" height="{{ portrait.height }}" alt="{{ site.portrait_alt }}">
-          {% else %}
-          <span class="portrait-fallback" aria-hidden="true">{{ site.initials }}</span>
-          {% endif %}
-        </div>
+    <section class="intro" data-hero>
+      <canvas class="field-canvas" aria-hidden="true" data-field data-word="{{ field.word }}"></canvas>
 
+      <div class="shell intro-grid">
         <div class="intro-copy">
           <p class="intro-eyebrow">{{ site.role }}</p>
           <h1>{{ site.name }}</h1>
@@ -59,6 +64,25 @@
             {% endfor %}
           </ul>
         </div>
+
+        <div class="intro-portrait">
+          {% if portrait %}
+          <img src="{{ portrait.src }}" width="{{ portrait.width }}" height="{{ portrait.height }}" alt="{{ site.portrait_alt }}">
+          {% else %}
+          <span class="portrait-fallback" aria-hidden="true">{{ site.initials }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="field-slot" data-field-slot></div>
+
+      <div class="shell field-console" data-field-console>
+        <p class="field-caption">{{ field.caption }} <span class="field-hint">{{ field.hint }}</span></p>
+        <p class="field-readout">
+          <span class="field-step" aria-hidden="true">Step <b data-field-step>0</b></span>
+          <span data-field-result></span>
+        </p>
+        <button class="field-button" type="button" data-field-button>Run it again</button>
       </div>
     </section>
 
@@ -71,6 +95,67 @@
           <p>{{ paragraph }}</p>
           {% endfor %}
           <p>{{ about.closing }} The fastest way to reach me is <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="story" aria-labelledby="story-heading" data-story>
+      <div class="shell story-head">
+        <p class="kicker">{{ story.kicker }}</p>
+        <h2 id="story-heading">{{ story.heading }}</h2>
+      </div>
+
+      <div class="shell story-track" data-story-track>
+        <ol class="story-steps">
+          {% for step in story.steps %}
+          <li class="story-step" data-story-step="{{ step.id }}">
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.text }}{% if step.get('live') %} <span class="story-live">{{ step.live }}</span>{% endif %}</p>
+          </li>
+          {% endfor %}
+        </ol>
+
+        <p class="visually-hidden" data-story-summary></p>
+
+        <div class="story-stage" data-story-stage aria-hidden="true">
+          <div class="stage-inner">
+            <p class="stage-clock"><span>Step</span> <b data-story-clock>0</b> <span class="stage-direction" data-story-direction></span></p>
+            <div class="stage-screen">
+              <canvas class="stage-plate" data-story-plate></canvas>
+              <div class="stage-proof" data-story-proof>
+                <figure>
+                  <canvas data-story-float></canvas>
+                  <figcaption><b data-story-float-count></b> <span data-story-float-label></span></figcaption>
+                </figure>
+                <figure>
+                  <canvas data-story-fixed></canvas>
+                  <figcaption><b data-story-fixed-count></b> <span data-story-fixed-label></span></figcaption>
+                </figure>
+              </div>
+            </div>
+            <dl class="stage-memory">
+              <div class="memory-row memory-all">
+                <dt>Storing every step</dt>
+                <dd><span class="memory-bar"><i data-story-all-bar></i></span><b data-story-all></b></dd>
+              </div>
+              <div class="memory-row memory-two">
+                <dt>Recomputing the past</dt>
+                <dd><span class="memory-bar"><i data-story-two-bar></i></span><b data-story-two></b></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="shell story-close">
+        <h3>{{ story.closing.heading }}</h3>
+        <div>
+          <p>{{ story.closing.text }}</p>
+          <p class="story-actions">
+            <a class="button" href="research.html">See the research</a>
+            <a class="text-link" href="{{ research_areas[0].link }}" target="_blank" rel="noopener noreferrer">{{ research_areas[0].link_label }}</a>
+          </p>
+          <p class="story-note">{{ story.closing.note }}</p>
         </div>
       </div>
     </section>
@@ -113,4 +198,10 @@
         </div>
       </div>
     </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="assets/js/vendor/gsap.min.js" defer onerror="document.documentElement.classList.remove('sim')"></script>
+  <script src="assets/js/vendor/ScrollTrigger.min.js" defer onerror="document.documentElement.classList.remove('sim')"></script>
+  <script src="assets/js/home.js" type="module" onerror="document.documentElement.classList.remove('sim')"></script>
 {% endblock %}

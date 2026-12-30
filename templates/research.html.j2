@@ -11,12 +11,25 @@
       </div>
     </section>
 
-    <section class="band" aria-labelledby="areas-heading">
+    <section class="topics" aria-labelledby="topics-heading" data-topics hidden>
+      <div class="shell topics-inner">
+        <h2 class="topics-title" id="topics-heading">Filter by topic</h2>
+        <ul class="topics-list">
+          {% for topic in topics %}
+          <li><button class="topic" type="button" aria-pressed="false" data-topic="{{ topic.name }}">{{ topic.name }} <span class="topic-count">{{ topic.count }}</span></button></li>
+          {% endfor %}
+        </ul>
+        <p class="topics-status" role="status" data-topics-status></p>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="areas-heading" data-topic-section>
       <div class="shell rail-grid">
         <h2 class="section-title" id="areas-heading">Areas</h2>
         <div class="area-list">
           {% for area in research_areas %}
-          <article class="area">
+          <article class="area" data-tags="{{ area.tags|join('|') }}">
+            <canvas class="area-figure" aria-hidden="true" data-figure="{{ area.figure }}"></canvas>
             <div class="area-head">
               <p class="area-meta">
                 <span class="area-index">{{ "%02d"|format(loop.index) }}</span>
@@ -43,14 +56,14 @@
     </section>
 
     {% for group in project_groups %}
-    <section class="band{{ ' band-tint' if loop.first else '' }}" aria-labelledby="group-{{ loop.index }}">
+    <section class="band{{ ' band-tint' if loop.first else '' }}" aria-labelledby="group-{{ loop.index }}" data-topic-section>
       <div class="shell rail-grid">
         <h2 class="section-title" id="group-{{ loop.index }}">{{ group.title }}</h2>
         <div>
           <p class="section-intro">{{ group.intro }}</p>
           <div class="project-list">
             {% for project in group.projects %}
-            <article class="project">
+            <article class="project" data-tags="{{ project.tags|join('|') }}">
               <p class="project-meta">
                 <span class="project-period">{{ project.period }}</span>
                 <span class="project-role">{{ project.role }}</span>
@@ -79,4 +92,8 @@
         <a class="button" href="publications.html">View publications</a>
       </div>
     </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="assets/js/research.js" type="module"></script>
 {% endblock %}

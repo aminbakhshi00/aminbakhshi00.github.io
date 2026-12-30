@@ -161,6 +161,31 @@ def test_research_page_covers_areas_and_projects(
             assert project["title"].lower() in text
 
 
+def test_projects_are_ranked_the_same_everywhere(
+    soups: dict[str, BeautifulSoup],
+) -> None:
+    """ReLU NARX networks first, reversible integration second, composites third."""
+
+    ranks = {
+        "index.html": ("relu narx networks", "bit-reversible", "cnn and lstm surrogate"),
+        "research.html": ("memory in relu narx", "reversible computational", "surrogate models for"),
+        "cv.html": ("relu narx networks on", "remat: bit-reversible", "surrogate models for"),
+    }
+    for name, phrases in ranks.items():
+        main = soups[name].find("main")
+        text = _text(BeautifulSoup(str(main), "html.parser"))
+        places = [text.find(phrase) for phrase in phrases]
+        assert -1 not in places and places == sorted(places), f"{name}: {places}"
+
+    # On the CV the projects come before everything else.
+    sections = [heading.get_text(strip=True) for heading in soups["cv.html"].select("main h2")]
+    assert sections[0] == "Research projects"
+    assert len(soups["cv.html"].select(".entry-lead")) == 3
+
+    for name in ALL_PAGES:
+        assert "**" not in soups[name].get_text(), f"{name}: unrendered bold marks"
+
+
 # Structure -----------------------------------------------------------------
 
 
@@ -520,6 +545,11 @@ def test_reduced_motion_keeps_everything_still(page: Page, site_url: str) -> Non
     step = int(page.locator("[data-story-clock]").inner_text())
     assert page.locator("[data-story-all]").inner_text() == f"{step * 176 * 110 * 4 / 1e6:.1f} MB"
     assert page.locator(".reveal").count() == 0
+    # The melody is shown whole, and plays only when asked.
+    page.locator("[data-tune-player]").scroll_into_view_if_needed()
+    expect(page.locator("[data-roll='many']")).to_have_attribute("data-ready", "")
+    page.wait_for_timeout(500)
+    expect(page.locator("[data-tune-play]")).to_have_text("Play")
 
 
 @pytest.mark.parametrize(
@@ -621,6 +651,215 @@ def test_topic_filter_shows_only_matching_entries(page: Page, site_url: str) -> 
     # A tag inside an entry works the same way.
     page.locator("[data-tags] button.tag", has_text="LSTM").first.click()
     expect(page.locator('[data-topic="LSTM"]')).to_have_attribute("aria-pressed", "true")
+
+
+MELODY_NETWORKS = """
+async () => {
+  const { Narx, stream, usualScores } = await import("/assets/js/tune.js");
+  const data = await (await fetch("/assets/data/tune.json")).json();
+  let seed = 7;
+  const note = () => ((seed = (seed * 16807) % 2147483647) >> 8) % 8;
+  const tunes = Array.from({ length: 150 }, () => Array.from({ length: 7 }, note));
+  const report = {};
+  for (const id of ["fixed", "many"]) {
+    const network = new Narx(data[id]);
+    report[id] = { size: network.size, taps: data[id].taps, waits: data[id].waits, at: {} };
+    for (let wait = 4; wait <= 40; wait += 1) {
+      let right = 0;
+      const starts = {};
+      for (const tune of tunes) {
+        const { said } = network.run(stream(tune, wait, 54));
+        right += tune.filter((value, i) => said[7 + wait + i] === value).length;
+        const start = said.findIndex((symbol) => symbol < 8) + 1;
+        starts[start] = (starts[start] ?? 0) + 1;
+      }
+      const start = Object.keys(starts).reduce((a, b) => (starts[a] >= starts[b] ? a : b));
+      report[id].at[wait] = { right: right / 1050, start: Number(start), share: starts[start] / 150 };
+    }
+    // What is held of a tune during a long silence.
+    const usual = usualScores(network, 40, 54, 7);
+    let [echoes, steady, pairs] = [0, 0, 0];
+    for (const tune of tunes) {
+      const { scores } = network.run(stream(tune, 40, 54));
+      const held = (t) => Array.from({ length: 8 }, (_, k) => scores[t * 10 + k] - usual[t * 10 + k]);
+      tune.forEach((value, i) => {
+        const now = held(13 + i);
+        echoes += now.indexOf(Math.max(...now)) === value;
+      });
+      const dot = (a, b) => a.reduce((sum, value, k) => sum + value * b[k], 0);
+      for (let t = 19; t < 30; t += 1) {
+        const [a, b] = [held(t), held(t + 1)];
+        steady += dot(a, b) / Math.sqrt(dot(a, a) * dot(b, b));
+        pairs += 1;
+      }
+    }
+    Object.assign(report[id], { echo: echoes / 1050, steady: steady / pairs });
+  }
+  return report;
+}
+"""
+
+
+def test_melody_networks_do_what_the_page_says(page: Page, site_url: str) -> None:
+    page.goto(f"{site_url}/404.html")
+    report = page.evaluate(MELODY_NETWORKS)
+    fixed, many = report["fixed"], report["many"]
+    names = {network["id"]: network["detail"] for network in PROFILE["tune"]["networks"]}
+
+    # Same size, so that only the training differs.
+    assert (fixed["size"], fixed["taps"]) == (many["size"], many["taps"])
+
+    trained = fixed["waits"][0]
+    assert names["fixed"] == f"always {trained} steps"
+    assert fixed["at"][str(trained)]["right"] >= 0.99
+    for wait, result in fixed["at"].items():
+        # It answers at the same step wherever the cue is.
+        assert result["start"] == trained + 8 and result["share"] >= 0.98, (wait, result)
+        if 0 < abs(int(wait) - trained) < 13:
+            assert result["right"] < 0.2, (wait, result)
+
+    low, high = many["waits"]
+    assert names["many"] == f"{low} to {high} steps"
+    for wait in range(low, high + 1):
+        result = many["at"][str(wait)]
+        assert result["right"] >= 0.99, (wait, result)
+        assert result["start"] == wait + 8 and result["share"] >= 0.98, (wait, result)
+
+
+    # The first lets the tune go round; the second holds a steady pattern.
+    assert fixed["taps"] == 13
+    assert fixed["echo"] >= 0.95 and many["echo"] < 0.4, (fixed["echo"], many["echo"])
+    assert many["steady"] >= 0.85, many["steady"]
+
+
+def _open_melody(page: Page, site_url: str) -> None:
+    _open_page_without_errors(page, f"{site_url}/index.html")
+    page.locator("[data-tune-player]").scroll_into_view_if_needed()
+    expect(page.locator("[data-roll='many']")).to_have_attribute("data-ready", "")
+
+
+def _set_slider(page: Page, selector: str, value: int) -> None:
+    page.locator(selector).evaluate(
+        """(slider, value) => {
+          slider.value = value;
+          slider.dispatchEvent(new Event("input", { bubbles: true }));
+        }""",
+        value,
+    )
+
+
+def test_melody_player_responds(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 900})
+    _open_melody(page, site_url)
+    verdict = page.locator("[data-tune-verdict]")
+    first = page.locator("[data-tune-score='fixed']")
+    second = page.locator("[data-tune-score='many']")
+
+    # Played once on arrival, then the result is stated.
+    expect(verdict).to_contain_text("could not tell them apart", timeout=15_000)
+    expect(first).to_have_text("7 of 7 right")
+    expect(second).to_have_text("7 of 7 right")
+
+    _set_slider(page, "#tune-wait", 12)
+    expect(verdict).to_contain_text("answers at step 27, as it always does, 7 steps after it should")
+    expect(first).to_have_text("0 of 7 right")
+    expect(second).to_have_text("7 of 7 right")
+
+    # A tune of the visitor's own.
+    keys = page.locator("[data-tune-keys] button")
+    assert keys.count() == 8
+    for index in (7, 0, 3, 1, 6, 2, 5):
+        keys.nth(index).click()
+    expect(second).to_have_text("7 of 7 right")
+
+    # The cue can be dragged.
+    box = page.locator("[data-roll='input']").bounding_box()
+    assert box is not None
+    page.mouse.move(box["x"] + box["width"] * 19 / 54, box["y"] + 40)
+    page.mouse.down()
+    page.mouse.move(box["x"] + box["width"] * 26 / 54, box["y"] + 40, steps=8)
+    page.mouse.up()
+    expect(page.locator("[data-tune-wait]")).to_have_text("19 steps")
+    expect(first).to_have_text("7 of 7 right")
+
+    page.locator("[data-tune-play]").click()
+    expect(page.locator("[data-tune-play]")).to_have_text("Stop")
+    page.locator("[data-tune-play]").click()
+    expect(page.locator("[data-tune-play]")).to_have_text("Play")
+    expect(verdict).to_contain_text("could not tell them apart")
+
+
+def test_melody_text_remains_when_the_networks_are_missing(page: Page, site_url: str) -> None:
+    page.route("**/tune.json", lambda route: route.abort())
+    page.goto(f"{site_url}/index.html")
+    page.locator("#tune").scroll_into_view_if_needed()
+    expect(page.locator("[data-tune-player]")).to_be_hidden()
+    expect(page.locator(".tune-notes h3").first).to_be_visible()
+
+
+SEEDED = """
+let seed = 20261230;
+Math.random = () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+"""
+
+
+def test_trainer_statistics(page: Page, site_url: str) -> None:
+    """What the page says about the two ways of training, over many starts."""
+
+    page.add_init_script(SEEDED)
+    page.goto(f"{site_url}/404.html")
+    result = page.evaluate(
+        """async () => {
+          const { train, meanSquare, startWeights } = await import("/assets/js/adding.js");
+          const set = (length) => Array.from({ length: 100 }, () => {
+            const values = Float64Array.from({ length }, Math.random);
+            const marks = new Uint8Array(length);
+            marks[2] = 1;
+            marks[14] = 1;
+            return { length, values, marks, sum: values[2] + values[14] };
+          });
+          const off = (weights, length) => Math.sqrt(meanSquare(weights, set(length)));
+          const many = [20, 25, 30, 35, 40, 45, 50, 55, 60];
+          const learn = (lengths) => Array.from({ length: 24 }, () => {
+            let state;
+            for (state of train(lengths));
+            return [off(state.weights, 40), off(state.weights, 200)];
+          });
+          return { size: startWeights().length, one: learn([40]), many: learn(many) };
+        }"""
+    )
+    assert result["size"] == 11
+    assert all(near < 0.05 for near, _ in result["one"])
+    assert sum(far > 0.05 for _, far in result["one"]) > len(result["one"]) / 2
+    assert all(near < 0.05 and far < 0.05 for near, far in result["many"])
+
+
+def test_trainer_in_the_page(page: Page, site_url: str) -> None:
+    page.add_init_script(SEEDED)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    _open_page_without_errors(page, f"{site_url}/research.html")
+    verdict = page.locator("[data-adding-verdict]")
+    expect(verdict).to_contain_text("Choose how to train it")
+
+    page.locator("[data-adding-train='one']").click()
+    expect(verdict).to_contain_text("step 40", timeout=20_000)
+    page.locator("[data-adding-train='many']").click()
+    expect(verdict).to_contain_text("It holds the sum", timeout=20_000)
+    _set_slider(page, "#ask-step", 200)
+    said, actual = re.findall(r"\d\.\d\d", page.locator("[data-adding-answer]").inner_text())
+    assert abs(float(said) - float(actual)) <= 0.02
+    assert page.locator("[data-adding-equation] b").count() == 11
+
+    # It steps aside while the page is filtered by topic.
+    page.locator("[data-topic='LSTM']").click()
+    expect(page.locator("[data-adding]")).to_be_hidden()
+    page.locator("[data-topic='LSTM']").click()
+    expect(page.locator("[data-adding]")).to_be_visible()
 
 
 def test_navigation_moves_between_pages(page: Page, site_url: str) -> None:

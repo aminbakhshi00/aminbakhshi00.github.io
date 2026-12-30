@@ -1,6 +1,6 @@
 {% extends "base.html.j2" %}
 
-{% block description %}Education, research and teaching appointments, honors, and technical skills of {{ site.name }}.{% endblock %}
+{% block description %}Research projects, education, research and teaching appointments, honors, and technical skills of {{ site.name }}.{% endblock %}
 
 {% block content %}
     <section class="page-head">
@@ -8,6 +8,32 @@
         <p class="kicker">Curriculum vitae</p>
         <h1>{{ page.heading }}</h1>
         <p class="page-intro">{{ page.intro }}</p>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="projects-heading">
+      <div class="shell rail-grid">
+        <h2 class="section-title" id="projects-heading">Research projects</h2>
+        <ol class="entry-list">
+          {% for item in project_groups[0].projects if item.get('paper') %}
+          <li class="entry entry-lead">
+            <span class="entry-period">{{ item.period }}</span>
+            <div class="entry-body">
+              <h3>{{ item.title }}</h3>
+              <p class="entry-place">{{ item.role }}</p>
+              <p class="entry-summary">{{ item.summary }}</p>
+              <p class="entry-paper">
+                <span class="status status-{{ item.paper_kind }}">{{ item.paper_status }}</span>
+                {% if item.get('paper_url') %}
+                <a href="{{ item.paper_url }}"{{ item.paper_url|away }}>{{ item.paper }}</a>
+                {% else %}
+                <span>{{ item.paper }}</span>
+                {% endif %}
+              </p>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
       </div>
     </section>
 

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from datetime import date
 from io import BytesIO
@@ -11,6 +12,7 @@ from typing import Any, Iterable
 
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
+from markupsafe import Markup, escape
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -87,8 +89,21 @@ def find_portrait(profile: dict[str, Any]) -> dict[str, Any] | None:
     return None
 
 
+def _bold(text: str) -> Markup:
+    """Turn **double stars** into bold text; everything else is escaped."""
+
+    return Markup(re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", str(escape(text))))
+
+
+def _away(url: str) -> Markup:
+    """Attributes for a link: other sites open in a new tab, our own pages do not."""
+
+    outside = url.startswith("http")
+    return Markup(' target="_blank" rel="noopener noreferrer"' if outside else "")
+
+
 def _environment() -> Environment:
-    return Environment(
+    environment = Environment(
         loader=FileSystemLoader(TEMPLATE_DIR),
         autoescape=select_autoescape(("html", "xml")),
         undefined=StrictUndefined,
@@ -96,6 +111,8 @@ def _environment() -> Environment:
         lstrip_blocks=True,
         keep_trailing_newline=True,
     )
+    environment.filters.update(bold=_bold, away=_away)
+    return environment
 
 
 def _write_if_changed(path: Path, text: str) -> bool:

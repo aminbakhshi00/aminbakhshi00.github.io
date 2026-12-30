@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Research · Mohammadamin Alibakhshi</title>
-  <meta name="description" content="Research on reversible computational mechanics, scientific machine learning, adjoint methods, and structural health monitoring by Mohammadamin Alibakhshi.">
+  <meta name="description" content="Research on memory in ReLU NARX networks, reversible computational mechanics, surrogate models for composite damage, adjoint methods, and structural health monitoring by Mohammadamin Alibakhshi.">
   <meta name="author" content="Mohammadamin Alibakhshi">
   <meta name="theme-color" content="#f7f9fc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0c1421" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Mohammadamin Alibakhshi">
   <meta property="og:title" content="Research · Mohammadamin Alibakhshi">
-  <meta property="og:description" content="Research on reversible computational mechanics, scientific machine learning, adjoint methods, and structural health monitoring by Mohammadamin Alibakhshi.">
+  <meta property="og:description" content="Research on memory in ReLU NARX networks, reversible computational mechanics, surrogate models for composite damage, adjoint methods, and structural health monitoring by Mohammadamin Alibakhshi.">
   <meta property="og:url" content="https://aminbakhshi00.github.io/research.html">
   <meta property="og:image" content="https://aminbakhshi00.github.io/assets/images/social-card.png">
   <meta property="og:image:width" content="1200">
@@ -86,7 +86,7 @@
       <div class="shell">
         <p class="kicker">Research</p>
         <h1>Research</h1>
-        <p class="page-intro">Four connected threads, from reversible time integration to data-driven damage detection, with the projects and code behind them.</p>
+        <p class="page-intro">What recurrent networks remember, how to run a simulation backward, and models that learn material damage, with the projects and code behind them.</p>
       </div>
     </section>
 
@@ -94,11 +94,13 @@
       <div class="shell topics-inner">
         <h2 class="topics-title" id="topics-heading">Filter by topic</h2>
         <ul class="topics-list">
+          <li><button class="topic" type="button" aria-pressed="false" data-topic="PyTorch">PyTorch <span class="topic-count">5</span></button></li>
           <li><button class="topic" type="button" aria-pressed="false" data-topic="CNN">CNN <span class="topic-count">4</span></button></li>
-          <li><button class="topic" type="button" aria-pressed="false" data-topic="PyTorch">PyTorch <span class="topic-count">4</span></button></li>
+          <li><button class="topic" type="button" aria-pressed="false" data-topic="LSTM">LSTM <span class="topic-count">3</span></button></li>
+          <li><button class="topic" type="button" aria-pressed="false" data-topic="NARX networks">NARX networks <span class="topic-count">2</span></button></li>
+          <li><button class="topic" type="button" aria-pressed="false" data-topic="Recurrent networks">Recurrent networks <span class="topic-count">2</span></button></li>
           <li><button class="topic" type="button" aria-pressed="false" data-topic="Viscoelasticity">Viscoelasticity <span class="topic-count">2</span></button></li>
           <li><button class="topic" type="button" aria-pressed="false" data-topic="Surrogate modeling">Surrogate modeling <span class="topic-count">2</span></button></li>
-          <li><button class="topic" type="button" aria-pressed="false" data-topic="LSTM">LSTM <span class="topic-count">2</span></button></li>
           <li><button class="topic" type="button" aria-pressed="false" data-topic="Computer vision">Computer vision <span class="topic-count">2</span></button></li>
           <li><button class="topic" type="button" aria-pressed="false" data-topic="Medical imaging">Medical imaging <span class="topic-count">2</span></button></li>
         </ul>
@@ -110,12 +112,31 @@
       <div class="shell rail-grid">
         <h2 class="section-title" id="areas-heading">Areas</h2>
         <div class="area-list">
+          <article class="area" data-tags="NARX networks|Recurrent networks|Interpretability">
+            <canvas class="area-figure" aria-hidden="true" data-figure="narx"></canvas>
+            <div class="area-head">
+              <p class="area-meta">
+                <span class="area-index">01</span>
+                <span class="pill">Main project</span>
+              </p>
+              <h3>Memory in ReLU NARX networks</h3>
+            </div>
+            <p>What does a recurrent network learn when it passes a memory test? A NARX network remembers only through its own past output, fed back through a delay line. With ReLU neurons it is exactly linear for as long as the same neurons stay on, so a trained network can be taken apart and read. We use the adding and copying problems to see which networks learn to remember, and which only learn the length of the test.</p>
+            <ul class="area-points">
+              <li>Closed-loop training on the adding and copying problems</li>
+              <li>Starting weights that make the untrained network echo its own output</li>
+              <li>Reading trained networks through their on/off patterns and poles</li>
+            </ul>
+            <ul class="tag-list" aria-label="Topics">
+<li class="tag">NARX networks</li><li class="tag">Recurrent networks</li><li class="tag">Interpretability</li>            </ul>
+            <a class="text-link" href="research.html#train">Train one in your browser</a>
+          </article>
           <article class="area" data-tags="Viscoelasticity|Reversible integration|Entropy coding">
             <canvas class="area-figure" aria-hidden="true" data-figure="reversible"></canvas>
             <div class="area-head">
               <p class="area-meta">
-                <span class="area-index">01</span>
-                <span class="pill">Current focus</span>
+                <span class="area-index">02</span>
+                <span class="pill">Second project</span>
               </p>
               <h3>Reversible computational mechanics</h3>
             </div>
@@ -133,10 +154,10 @@
             <canvas class="area-figure" aria-hidden="true" data-figure="surrogate"></canvas>
             <div class="area-head">
               <p class="area-meta">
-                <span class="area-index">02</span>
-                <span class="pill">Ongoing</span>
+                <span class="area-index">03</span>
+                <span class="pill">Published</span>
               </p>
-              <h3>Scientific machine learning</h3>
+              <h3>Surrogate models for composite damage</h3>
             </div>
             <p>Machine-learning models developed for computational mechanics rather than applied to it after the fact, including CNN and LSTM surrogates that replace microscale simulations inside multiscale composite damage analysis.</p>
             <ul class="area-points">
@@ -152,7 +173,7 @@
             <canvas class="area-figure" aria-hidden="true" data-figure="adjoint"></canvas>
             <div class="area-head">
               <p class="area-meta">
-                <span class="area-index">03</span>
+                <span class="area-index">04</span>
                 <span class="pill">Ongoing</span>
               </p>
               <h3>Adjoints, sensitivity, and optimization</h3>
@@ -170,7 +191,7 @@
             <canvas class="area-figure" aria-hidden="true" data-figure="monitoring"></canvas>
             <div class="area-head">
               <p class="area-meta">
-                <span class="area-index">04</span>
+                <span class="area-index">05</span>
                 <span class="pill">Master's research</span>
               </p>
               <h3>Structural health monitoring</h3>
@@ -188,12 +209,57 @@
       </div>
     </section>
 
-    <section class="band band-tint" aria-labelledby="group-1" data-topic-section>
+    <section class="band band-tint" id="train" aria-labelledby="train-heading" data-unfiltered data-adding>
+      <div class="shell rail-grid">
+        <h2 class="section-title" id="train-heading">Train one yourself</h2>
+        <div class="trainer">
+          <h3>Eleven numbers that learn to remember</h3>
+          <p>In the <strong>adding problem</strong> a network reads a stream of random numbers, one per step. Two of them are marked. When the stream ends it must give their sum, so it has to hold on to the first while it waits for the second, and ignore everything else.</p>
+          <p>This is a complete ReLU NARX network: two neurons, one delayed output, eleven weights. Your browser trains it from a new random start each time.</p>
+          <div class="trainer-live" data-adding-live hidden>
+            <div class="trainer-controls">
+              <button class="trainer-button" type="button" aria-pressed="false" data-adding-train="one">Train at one length</button>
+              <button class="trainer-button" type="button" aria-pressed="false" data-adding-train="many">Train at many lengths</button>
+              <button class="trainer-new" type="button" data-adding-new>New numbers</button>
+            </div>
+            <canvas class="trainer-plot" aria-hidden="true" data-adding-plot></canvas>
+            <div class="trainer-ask">
+              <label for="ask-step">Ask for the sum at step</label>
+              <output for="ask-step" data-adding-step></output>
+              <input id="ask-step" type="range" data-adding-slider>
+              <p data-adding-answer></p>
+            </div>
+            <p class="trainer-progress" data-adding-progress></p>
+            <p class="trainer-verdict" role="status" data-adding-verdict></p>
+            <div class="trainer-network">
+              <h4>The whole network</h4>
+              <p class="equation" data-adding-equation></p>
+            </div>
+          </div>
+          <p class="trainer-note">The training method is Levenberg–Marquardt, applied to neural networks by Hagan and Menhaj in 1994. <a href="https://doi.org/10.1109/72.329697" target="_blank" rel="noopener noreferrer">Read the 1994 paper</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="group-1" data-topic-section>
       <div class="shell rail-grid">
         <h2 class="section-title" id="group-1">Research projects</h2>
         <div>
           <p class="section-intro">Doctoral and thesis work, with the code and publications that came out of it.</p>
           <div class="project-list">
+            <article class="project" data-tags="NARX networks|Recurrent networks|LSTM|PyTorch|CUDA">
+              <p class="project-meta">
+                <span class="project-period">2026 – present</span>
+                <span class="project-role">Doctoral research, Oklahoma State University</span>
+              </p>
+              <div class="project-body">
+                <h3>ReLU NARX networks on the adding and copying problems</h3>
+                <p>Training small closed-loop ReLU NARX networks on two standard tests of long-term memory, comparing them with LSTM and ReLU recurrent networks, and explaining how the trained networks compute their answers.</p>
+                <ul class="tag-list" aria-label="Tools and topics">
+<li class="tag">NARX networks</li><li class="tag">Recurrent networks</li><li class="tag">LSTM</li><li class="tag">PyTorch</li><li class="tag">CUDA</li>                </ul>
+                <a class="text-link" href="index.html#tune">Play it a tune</a>
+              </div>
+            </article>
             <article class="project" data-tags="C++|Viscoelasticity|Reversible computing">
               <p class="project-meta">
                 <span class="project-period">Fall 2025 – present</span>
@@ -236,7 +302,7 @@
         </div>
       </div>
     </section>
-    <section class="band" aria-labelledby="group-2" data-topic-section>
+    <section class="band band-tint" aria-labelledby="group-2" data-topic-section>
       <div class="shell rail-grid">
         <h2 class="section-title" id="group-2">Code and coursework</h2>
         <div>
@@ -342,5 +408,6 @@
 
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/research.js" type="module"></script>
+  <script src="assets/js/adding.js" type="module"></script>
 </body>
 </html>

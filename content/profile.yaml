@@ -17,9 +17,9 @@ site:
   title: "Mohammadamin Alibakhshi"
   description: >-
     Mohammadamin Alibakhshi is a PhD student and research assistant in
-    Electrical Engineering at Oklahoma State University, working on scientific
-    machine learning, reversible integration, and computational mechanics for
-    history-dependent materials.
+    Electrical Engineering at Oklahoma State University, working on memory in
+    ReLU NARX networks, reversible integration for history-dependent materials,
+    and machine-learning surrogates for composite damage.
   # Drop a photo at this path and rebuild; until then an initials mark is shown.
   portrait: "assets/images/portrait.jpg"
   portrait_alt: "Mohammadamin Alibakhshi"
@@ -37,8 +37,8 @@ pages:
     title: "Research"
     heading: "Research"
     intro: >-
-      Four connected threads, from reversible time integration to data-driven
-      damage detection, with the projects and code behind them.
+      What recurrent networks remember, how to run a simulation backward, and
+      models that learn material damage, with the projects and code behind them.
   - id: "publications"
     output: "publications.html"
     nav: "Publications"
@@ -53,8 +53,8 @@ pages:
     title: "CV"
     heading: "Curriculum vitae"
     intro: >-
-      Education, research and teaching appointments, honors, and the tools I
-      work with day to day.
+      Research projects, education, appointments, honors, and the tools I work
+      with day to day.
 
 links:
   - label: "Email"
@@ -79,48 +79,103 @@ about:
     Oklahoma State University, advised by Prof. Martin T. Hagan. I build
     computational methods for engineering simulation, mostly where numerical
     modeling, machine learning, and information-efficient computing meet.
+  # **Double stars** set bold text.
   paragraphs:
     - >-
-      My research is on bit-reversible, fixed-precision time integration
+      My main project is about memory in neural networks. With Prof. Hagan I
+      study **ReLU NARX networks**, small recurrent networks whose only memory
+      is their own past output, fed back through a delay line. We train them on
+      the adding and copying problems, two standard tests of long-term memory,
+      and then open them up. While the same neurons stay on, such a network is
+      exactly linear, so what it has learned can be read from its weights and
+      not only judged by its score.
+    - >-
+      My second project is **bit-reversible, fixed-precision time integration**
       for history-dependent materials. A viscoelastic or damaging material
       remembers everything that has happened to it, so running a simulation
       backward, which is what adjoint-based sensitivity analysis and
       optimization need, normally means storing the entire loading history. I
       work on integrators that can retrace their own steps exactly, paired with
-      compressed storage for the state that still has to be kept, so memory
-      cost stops growing with the length of the simulation.
+      compressed storage for the state that still has to be kept.
     - >-
       Before Oklahoma State I completed two master's degrees. At Lehigh
-      University I developed CNN and LSTM surrogate models for progressive
-      damage analysis in fiber-reinforced composites, standing in for expensive
+      University I developed **CNN and LSTM surrogate models for progressive
+      damage in fiber-reinforced composites**, standing in for expensive
       microscale simulations inside a multiscale scheme. At the University of
       Tehran I worked on structural health monitoring from video, combining
       optical flow, digital image correlation, and blind source separation to
       detect and localize damage on a bridge structure.
     - >-
-      The same question runs through all of it: how much information does a
-      simulation actually need to keep, and what can be recomputed instead? I
-      care about research other people can pick up and run, which in practice
-      means readable code, reproducible workflows, and writing that does not
-      hide the details.
+      The same question runs through all of it: what does a network, or a
+      simulation, actually need to remember, and what can be worked out again
+      instead? I care about research other people can pick up and run, which in
+      practice means readable code, reproducible workflows, and writing that
+      does not hide the details.
   closing: >-
     I am always glad to hear from people working on related problems, whether
-    that is reversible computing, surrogate modeling, or monitoring real
-    structures.
+    that is recurrent networks, reversible computing, surrogate modeling, or
+    monitoring real structures.
 
 # The interactive field at the top of the home page. The word is drawn in dots,
 # one per simulation cell; any short word works.
 field:
-  word: "reversible"
+  word: "memory"
   caption: >-
     Each dot is one integer in a wave simulation. Time runs forward, then
     backward, and every integer returns to exactly where it started.
   hint: "Touch the word to disturb it."
 
+# The melody on the home page: two trained networks play a tune back.
+# The networks are in assets/data/tune.json; assets/js/tune.js runs them.
+tune:
+  kicker: "Main project"
+  heading: "Can a network remember a tune?"
+  text:
+    - >-
+      Play it seven notes, make it wait in silence, then give it a cue. Only
+      then may it play them back. This is the **copying problem**, a standard
+      test of long-term memory.
+    - >-
+      A **ReLU NARX network** has no memory cells to keep the tune in. All it
+      has of the past is its own recent output, fed back through a delay line.
+  networks:
+    - id: "fixed"
+      name: "Trained at one wait"
+      detail: "always 19 steps"
+    - id: "many"
+      name: "Trained at many waits"
+      detail: "8 to 24 steps"
+  legend: >-
+    Outlines mark where the tune belongs. Notes in blue are right; the others
+    are the wrong note or come at the wrong time. The strip under each roll
+    shows which of the 30 neurons are on.
+  notes:
+    - title: "The tune hides under the silence."
+      text: >-
+        While they wait, both networks answer with silence. The faint marks show
+        which notes this tune lifts above their usual score. In the first
+        network the tune comes round again after 13 steps, the length of the
+        delay line. The second turns it into something like a chord, holds that,
+        and spells the tune out again at the cue.
+    - title: "A perfect score can mislead."
+      text: >-
+        At the wait it was trained on, the first network makes no mistakes. It
+        learned when to answer, not what to listen for. You only find out by
+        testing a wait it has never seen.
+    - title: "ReLU makes it readable."
+      text: >-
+        Each neuron is either on or off. While the same ones stay on, the whole
+        network is exactly linear, and how long it holds something can be read
+        from its weights.
+  paper: "The paper, with Martin T. Hagan, is in preparation."
+  note: >-
+    Both networks run in your browser. They were trained for this page, on
+    shorter tests than the ones in the paper.
+
 # The scroll sequence on the home page. The step ids are used by assets/js/home.js.
 # `live` is shown only while the simulation is actually running with the scroll.
 story:
-  kicker: "What I work on"
+  kicker: "Second project"
   heading: "How do you run a simulation backward?"
   steps:
     - id: "forward"
@@ -167,6 +222,10 @@ interests:
 
 news:
   - date: "2026"
+    text: "Writing a paper with Prof. Martin T. Hagan on what ReLU NARX networks learn from the adding and copying problems."
+    url: "research.html#train"
+    url_label: "Train one in your browser"
+  - date: "2026"
     text: "Awarded the Fred Haas Scholarship by the Structural Engineers Foundation."
   - date: "April 2026"
     text: "Journal article on a two-stage sequential machine-learning model for progressive damage analysis published in Machine Learning: Engineering."
@@ -185,9 +244,28 @@ news:
   - date: "2024"
     text: "Received an NSF-funded Student Travel Award from the American Society for Composites."
 
+# The first area is the main project and is shown across the full width.
 research_areas:
+  - title: "Memory in ReLU NARX networks"
+    period: "Main project"
+    figure: "narx"
+    summary: >-
+      What does a recurrent network learn when it passes a memory test? A NARX
+      network remembers only through its own past output, fed back through a
+      delay line. With ReLU neurons it is exactly linear for as long as the same
+      neurons stay on, so a trained network can be taken apart and read. We use
+      the adding and copying problems to see which networks learn to remember,
+      and which only learn the length of the test.
+    points:
+      - "Closed-loop training on the adding and copying problems"
+      - "Starting weights that make the untrained network echo its own output"
+      - "Reading trained networks through their on/off patterns and poles"
+    tags: ["NARX networks", "Recurrent networks", "Interpretability"]
+    link: "research.html#train"
+    link_label: "Train one in your browser"
+
   - title: "Reversible computational mechanics"
-    period: "Current focus"
+    period: "Second project"
     figure: "reversible"
     summary: >-
       Bit-reversible fixed-precision integration for history-dependent
@@ -202,8 +280,8 @@ research_areas:
     link: "https://github.com/bdgiffin/remat"
     link_label: "REMAT on GitHub"
 
-  - title: "Scientific machine learning"
-    period: "Ongoing"
+  - title: "Surrogate models for composite damage"
+    period: "Published"
     figure: "surrogate"
     summary: >-
       Machine-learning models developed for computational mechanics rather than
@@ -244,10 +322,50 @@ research_areas:
       - "Operational modal analysis and damage localization"
     tags: ["Computer vision", "Damage detection", "Modal analysis"]
 
+# The browser experiment on the research page (assets/js/adding.js).
+adding:
+  title: "Train one yourself"
+  heading: "Eleven numbers that learn to remember"
+  text:
+    - >-
+      In the **adding problem** a network reads a stream of random numbers, one
+      per step. Two of them are marked. When the stream ends it must give their
+      sum, so it has to hold on to the first while it waits for the second, and
+      ignore everything else.
+    - >-
+      This is a complete ReLU NARX network: two neurons, one delayed output,
+      eleven weights. Your browser trains it from a new random start each time.
+  buttons:
+    - id: "one"
+      label: "Train at one length"
+    - id: "many"
+      label: "Train at many lengths"
+  note: >-
+    The training method is Levenberg–Marquardt, applied to neural networks by
+    Hagan and Menhaj in 1994.
+  note_url: "https://doi.org/10.1109/72.329697"
+  note_label: "Read the 1994 paper"
+
+# Projects with a `paper` also lead the CV, in this order.
 project_groups:
   - title: "Research projects"
     intro: "Doctoral and thesis work, with the code and publications that came out of it."
     projects:
+      - title: "ReLU NARX networks on the adding and copying problems"
+        period: "2026 – present"
+        role: "Doctoral research, Oklahoma State University"
+        summary: >-
+          Training small closed-loop ReLU NARX networks on two standard tests of
+          long-term memory, comparing them with LSTM and ReLU recurrent
+          networks, and explaining how the trained networks compute their
+          answers.
+        tags: ["NARX networks", "Recurrent networks", "LSTM", "PyTorch", "CUDA"]
+        url: "index.html#tune"
+        url_label: "Play it a tune"
+        paper: "What ReLU NARX networks learn on the adding and copying problems"
+        paper_status: "In preparation"
+        paper_kind: "progress"
+
       - title: "REMAT: bit-reversible computational mechanics"
         period: "Fall 2025 – present"
         role: "Doctoral research, Oklahoma State University"
@@ -258,6 +376,9 @@ project_groups:
         tags: ["C++", "Viscoelasticity", "Reversible computing"]
         url: "https://github.com/bdgiffin/remat"
         url_label: "View the codebase"
+        paper: "Bit-reversible fixed-precision integration for history-dependent viscoelasticity"
+        paper_status: "In preparation"
+        paper_kind: "progress"
 
       - title: "Surrogate models for progressive damage in composites"
         period: "Fall 2023 – Spring 2025"
@@ -269,6 +390,10 @@ project_groups:
         tags: ["PyTorch", "CNN", "LSTM", "Surrogate modeling", "Multiscale simulation"]
         url: "https://preserve.lehigh.edu/system/files/derivatives/coverpage/452002.pdf"
         url_label: "Read the thesis"
+        paper: "Efficient two-stage sequential machine learning model for progressive damage analysis in fiber-reinforced composites"
+        paper_url: "https://doi.org/10.1088/3049-4761/ae565d"
+        paper_status: "Published"
+        paper_kind: "published"
 
       - title: "Video-based structural health monitoring"
         period: "2020 – 2023"
@@ -336,6 +461,15 @@ publication_groups:
         status_kind: "published"
         url: "https://doi.org/10.1088/3049-4761/ae565d"
         url_label: "doi.org/10.1088/3049-4761/ae565d"
+
+  - title: "Papers in progress"
+    id: "papers-in-progress"
+    entries:
+      - authors: "Alibakhshi, M., & Hagan, M. T."
+        title: "What ReLU NARX networks learn on the adding and copying problems"
+        venue: "Manuscript in preparation"
+        status: "In preparation"
+        status_kind: "progress"
 
       - authors: "Alibakhshi, M., & Giffin, B."
         title: "Bit-reversible fixed-precision integration for history-dependent viscoelasticity"
@@ -410,7 +544,7 @@ experience:
     institution: "Oklahoma State University"
     location: "Stillwater, Oklahoma"
     period: "Fall 2025 – present"
-    detail: "Reversible integration and compressed storage for history-dependent material simulation."
+    detail: "Memory in ReLU NARX networks; reversible integration and compressed storage for history-dependent material simulation."
 
   - role: "Research Assistant, Mechanical Engineering"
     institution: "Lehigh University"

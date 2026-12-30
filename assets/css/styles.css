@@ -764,6 +764,363 @@ button {
   }
 }
 
+/* The melody. */
+
+.tune {
+  --shell: 74rem;
+  padding-block: clamp(4rem, 11vh, 7rem);
+  background:
+    radial-gradient(60rem 30rem at 92% 0%, var(--accent-wash), transparent 70%),
+    var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+.tune-head {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 1.75rem clamp(2rem, 6vw, 5rem);
+  align-items: end;
+}
+
+.tune-head h2 {
+  max-width: 11em;
+  font-size: clamp(2.1rem, 5.4vw, 4.1rem);
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.tune-intro p {
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+}
+
+.tune-intro p + p {
+  margin-top: 0.8rem;
+}
+
+.tune-intro strong,
+.prose strong,
+.trainer strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.player {
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.player-controls {
+  display: grid;
+  grid-template-columns: auto minmax(12rem, 1fr) auto;
+  gap: 1.25rem 2.25rem;
+  align-items: end;
+  margin-bottom: 1.4rem;
+}
+
+.keys {
+  display: flex;
+  gap: 3px;
+}
+
+.key {
+  display: grid;
+  place-items: end center;
+  width: 2.5rem;
+  height: 4.4rem;
+  padding: 0 0 0.45rem;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 3px 3px 7px 7px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease;
+}
+
+.key:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.key:active {
+  color: var(--paper);
+  background: var(--accent);
+  transform: translateY(2px);
+}
+
+.player-wait,
+.trainer-ask {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 1rem;
+  align-items: baseline;
+}
+
+.player-wait label,
+.trainer-ask label {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.player-wait output,
+.trainer-ask output {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: ew-resize;
+}
+
+.player-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.player-main,
+.player-minor,
+.trainer-button,
+.trainer-new {
+  min-height: 2.6rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.player-main {
+  min-width: 5rem;
+  color: var(--paper);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.player-main:hover {
+  background: var(--accent-strong);
+}
+
+.player-minor,
+.trainer-button,
+.trainer-new {
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+}
+
+.player-minor:hover,
+.trainer-button:hover,
+.trainer-new:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.player-minor[aria-pressed="true"],
+.trainer-button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-wash);
+  border-color: var(--accent);
+}
+
+.rolls {
+  display: grid;
+  gap: 1rem;
+}
+
+.roll {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.roll-name {
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.roll-name span {
+  display: block;
+  color: var(--ink-faint);
+  font-size: 0.86rem;
+  font-weight: 400;
+}
+
+.roll-name b {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.is-playing .roll-name b {
+  visibility: hidden;
+}
+
+.roll canvas {
+  display: block;
+  width: 100%;
+  height: 8.9rem;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.roll canvas[data-roll="input"] {
+  height: 7.6rem;
+}
+
+.player-verdict {
+  min-height: 4.6em;
+  margin: 1.4rem 0 0 10.75rem;
+  max-width: 47rem;
+  color: var(--ink);
+  font-size: 1.12rem;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.5;
+}
+
+.player-key {
+  margin: 0.6rem 0 0 10.75rem;
+  max-width: 47rem;
+  color: var(--ink-faint);
+  font-size: 0.86rem;
+}
+
+.tune-notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.75rem clamp(1.5rem, 4vw, 3.5rem);
+  margin-top: 3rem;
+}
+
+.tune-notes h3 {
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.tune-notes p {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+}
+
+.tune-close {
+  margin-top: 2.5rem;
+}
+
+.tune-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.5rem;
+  align-items: center;
+}
+
+.tune-note {
+  margin-top: 1.1rem;
+  max-width: 44rem;
+  color: var(--ink-faint);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 68em) {
+  .player-controls {
+    grid-template-columns: auto 1fr;
+  }
+
+  .player-buttons {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 48em) {
+  .tune-head,
+  .tune-notes {
+    grid-template-columns: 1fr;
+  }
+
+  .player {
+    margin-inline: -0.5rem;
+    padding: 1rem;
+  }
+
+  .player-controls,
+  .roll {
+    grid-template-columns: 1fr;
+  }
+
+  .player-controls {
+    gap: 1rem;
+  }
+
+  .key {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .roll {
+    gap: 0.4rem;
+  }
+
+  .roll-name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+    align-items: baseline;
+  }
+
+  .roll-name span,
+  .roll-name b {
+    display: inline;
+    margin: 0;
+  }
+
+  .roll-name span {
+    flex: 0 0 100%;
+    order: 1;
+  }
+
+  .roll-name b {
+    margin-left: auto;
+    font-size: 1rem;
+  }
+
+  .roll canvas {
+    height: 7.6rem;
+  }
+
+  .roll canvas[data-roll="input"] {
+    height: 6.2rem;
+  }
+
+  .player-verdict,
+  .player-key {
+    margin-left: 0;
+  }
+
+  .player-verdict {
+    min-height: 9em;
+    font-size: 1.02rem;
+  }
+}
+
 /* The scroll sequence. */
 
 .story {
@@ -1402,6 +1759,20 @@ html:not(.sim) .story-live,
   transform: translateY(-2px);
 }
 
+/* The main project leads across the full width. */
+.area:first-child {
+  grid-column: 1 / -1;
+}
+
+.area:first-child h3 {
+  font-size: 1.4rem;
+  letter-spacing: -0.025em;
+}
+
+.area:first-child > p {
+  max-width: 44rem;
+}
+
 /* Small drawings, one per area, played by research.js. */
 .area-figure {
   display: none;
@@ -1415,6 +1786,129 @@ html:not(.sim) .story-live,
 
 .area-figure.is-live {
   display: block;
+}
+
+/* The adding problem, trained in the page by adding.js. */
+.trainer > h3 {
+  margin-bottom: 0.9rem;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.trainer > p {
+  max-width: 42rem;
+  color: var(--ink-soft);
+}
+
+.trainer > p + p {
+  margin-top: 0.8rem;
+}
+
+.trainer-live {
+  margin-top: 1.75rem;
+  padding: 1.4rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.trainer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.2rem;
+}
+
+.trainer-new {
+  margin-left: auto;
+}
+
+.trainer-plot {
+  display: block;
+  width: 100%;
+  height: 21rem;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.trainer-ask {
+  margin-top: 1rem;
+}
+
+.trainer-ask p {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.trainer-progress {
+  margin-top: 1.2rem;
+  color: var(--ink-faint);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.trainer-verdict {
+  min-height: 6em;
+  margin-top: 0.3rem;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+}
+
+.trainer-network {
+  margin-top: 1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.trainer-network h4 {
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.equation {
+  color: var(--ink-faint);
+  font-size: 0.92rem;
+  line-height: 1.9;
+}
+
+.equation-row {
+  display: block;
+}
+
+.equation b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.trainer .trainer-note {
+  margin-top: 1.2rem;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 48em) {
+  .trainer-live {
+    margin-inline: -0.5rem;
+    padding: 1rem;
+  }
+
+  .trainer-plot {
+    height: 17rem;
+  }
+
+  .trainer-new {
+    margin-left: 0;
+  }
+
+  .trainer-verdict {
+    min-height: 12em;
+  }
 }
 
 .topics {
@@ -1780,6 +2274,38 @@ button.tag:hover {
   font-size: 0.94rem;
 }
 
+/* Research projects lead the CV. */
+.entry-lead h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+
+.entry-summary {
+  margin-top: 0.55rem;
+  max-width: 42rem;
+  color: var(--ink-soft);
+}
+
+.entry-paper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.7rem;
+  align-items: baseline;
+  margin-top: 0.7rem;
+  font-size: 0.94rem;
+}
+
+.entry-paper > :last-child {
+  flex: 1 1 18rem;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.entry-paper a:last-child {
+  color: var(--accent);
+}
+
 .entry-detail {
   margin-top: 0.3rem;
   color: var(--ink-faint);
@@ -2073,6 +2599,8 @@ button.tag:hover {
   .field-console,
   .story-stage,
   .story-live,
+  .player,
+  .trainer-live,
   .topics {
     display: none !important;
   }
@@ -2091,8 +2619,10 @@ button.tag:hover {
   }
 
   .story-head,
-  .story-close {
+  .story-close,
+  .tune {
     padding-block: 1rem !important;
+    background: none;
   }
 
   .story {

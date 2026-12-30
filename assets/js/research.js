@@ -12,6 +12,7 @@ function startTopics(bar) {
   const status = bar.querySelector("[data-topics-status]");
   const entries = [...document.querySelectorAll("[data-tags]")];
   const sections = [...document.querySelectorAll("[data-topic-section]")];
+  const unfiltered = [...document.querySelectorAll("[data-unfiltered]")];
   const names = new Set(buttons.map((button) => button.dataset.topic));
   let chosen = null;
 
@@ -27,6 +28,7 @@ function startTopics(bar) {
     for (const section of sections) {
       section.hidden = !section.querySelector("[data-tags]:not([hidden])");
     }
+    for (const section of unfiltered) section.hidden = Boolean(chosen);
     for (const button of buttons) {
       button.setAttribute("aria-pressed", String(button.dataset.topic === chosen));
     }
@@ -96,6 +98,55 @@ const disc = (context, x, y, r) => {
 };
 
 const figures = {
+  /* The start of training: seven notes go round the delay line, and each output
+     comes back ten steps later as an input. */
+  narx: (canvas) => {
+    const notes = [0, 0, 4, 4, 5, 5, 4, null, null, null];
+    return plane(canvas, 0, 9, (context, width, height, t, css) => {
+      const [x0, x1, y0, y1] = [width * 0.06, width * 0.94, height * 0.24, height * 0.76];
+      const r = (y1 - y0) / 2;
+      const straight = x1 - x0 - 2 * r;
+      const around = 2 * straight + TAU * r;
+      // A point at a fraction of the loop, starting where the output leaves.
+      const place = (part) => {
+        let s = (((part % 1) + 1) % 1) * around;
+        if (s < straight) return [x1 - r - s, y1, 0, 1];
+        s -= straight;
+        if (s < Math.PI * r) {
+          const angle = Math.PI / 2 + s / r;
+          return [x0 + r + r * Math.cos(angle), y0 + r + r * Math.sin(angle), Math.cos(angle), Math.sin(angle)];
+        }
+        s -= Math.PI * r;
+        if (s < straight) return [x0 + r + s, y0, 0, -1];
+        const angle = -Math.PI / 2 + (s - straight) / r;
+        return [x1 - r + r * Math.cos(angle), y0 + r + r * Math.sin(angle), Math.cos(angle), Math.sin(angle)];
+      };
+      context.strokeStyle = css.line;
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.roundRect(x0, y0, x1 - x0, y1 - y0, r);
+      context.stroke();
+      // Ten taps, each one step further back.
+      for (let d = 0; d < notes.length; d += 1) {
+        const [x, y, nx, ny] = place((d + 0.5) / notes.length);
+        line(context, [[x - nx * 7, y - ny * 7], [x + nx * 7, y + ny * 7]]);
+      }
+      const step = t * notes.length;
+      const shift = Math.floor(step) + ease(Math.min(1, (step % 1) * 1.6));
+      notes.forEach((note, i) => {
+        const [x, y] = place((shift - i - 0.5) / notes.length);
+        if (note === null) {
+          context.fillStyle = css.surface;
+          disc(context, x, y, 4);
+          context.stroke();
+          return;
+        }
+        context.fillStyle = css.accent;
+        disc(context, x, y, 6 + note * 1.3);
+      });
+    });
+  },
+
   /* A pulse spreads, then retraces itself: the same engine as the home page. */
   reversible(canvas) {
     const STEPS = 150;

@@ -95,6 +95,23 @@ def _bold(text: str) -> Markup:
     return Markup(re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", str(escape(text))))
 
 
+def _raised(text: str, drawing: bool = False) -> Markup:
+    """Turn IW^{1,1} and a_{2} into raised and lowered type, for a page or a drawing."""
+
+    parts = re.split(r"([\^_])\{(.+?)\}", text)
+    out = [str(escape(parts[0]))]
+    for mark, inner, after in zip(parts[1::3], parts[2::3], parts[3::3]):
+        inner, after = escape(inner), escape(after)
+        if not drawing:
+            tag = "sup" if mark == "^" else "sub"
+            out.append(f"<{tag}>{inner}</{tag}>{after}")
+            continue
+        shift = -0.42 if mark == "^" else 0.22  # in units of the full size
+        small = f'<tspan font-size="68%" dy="{shift / 0.68:.2f}em">{inner}</tspan>'
+        out.append(f'{small}<tspan dy="{-shift:.2f}em">{after or "&#8203;"}</tspan>')
+    return Markup("".join(out))
+
+
 def _away(url: str) -> Markup:
     """Attributes for a link: other sites open in a new tab, our own pages do not."""
 
@@ -111,7 +128,7 @@ def _environment() -> Environment:
         lstrip_blocks=True,
         keep_trailing_newline=True,
     )
-    environment.filters.update(bold=_bold, away=_away)
+    environment.filters.update(bold=_bold, away=_away, raised=_raised)
     return environment
 
 

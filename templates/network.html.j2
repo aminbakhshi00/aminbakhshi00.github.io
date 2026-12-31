@@ -1,0 +1,114 @@
+{# A two-layer NARX network drawn part by part. `g` holds the places of the parts,
+   so that the same network can be laid out wide and upright. #}
+{% macro line(id, from, to, weight, a, b, upright, at) -%}
+{% set c = (a[0], (a[1] + b[1]) / 2) if upright else ((a[0] + b[0]) / 2, a[1]) %}
+{% set d = (b[0], (a[1] + b[1]) / 2) if upright else ((a[0] + b[0]) / 2, b[1]) %}
+{% set u = 1 - at %}
+{% set x = u * u * u * a[0] + 3 * u * u * at * c[0] + 3 * u * at * at * d[0] + at * at * at * b[0] %}
+{% set y = u * u * u * a[1] + 3 * u * u * at * c[1] + 3 * u * at * at * d[1] + at * at * at * b[1] %}
+{% set path = "M%g %gC%g %g %g %g %g %g"|format(a[0], a[1], c[0], c[1], d[0], d[1], b[0], b[1]) %}
+<g class="net-line{{ ' is-minus' if weight < 0 }}" data-line="{{ id }}" data-from="{{ from }}" data-to="{{ to }}">
+  <path class="net-wire" d="{{ path }}"/><path class="net-pulse" pathLength="100" d="{{ path }}"/>
+  <g transform="translate({{ '%.1f %.1f'|format(x, y) }})"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">{{ "%+d"|format(weight)|replace("-", "−") }}</text></g>
+</g>
+{%- endmacro %}
+
+{% macro cell(id, x, y, side, words, symbols, part, name) -%}
+<g class="net-part net-cell" data-value="{{ id }}"{% if part %} data-part="{{ part }}" aria-label="{{ name }}"{% endif %} transform="translate({{ x }} {{ y }})">
+  <rect class="net-shape" x="{{ -side / 2 }}" y="{{ -side / 2 }}" width="{{ side }}" height="{{ side }}" rx="{{ side * 0.22 }}"/>
+  <text class="net-word" y="{{ -side * 0.17 }}">{{ words }}</text>
+  <text class="net-symbol" y="{{ -side * 0.17 }}">{{ symbols|raised(true) }}</text>
+  <text class="net-number" y="{{ side * 0.3 }}" data-number>0</text>
+</g>
+{%- endmacro %}
+
+{% macro neuron(id, x, y, r, words, symbols, name, bias=0) -%}
+<g class="net-part net-neuron" data-value="{{ id }}" data-part="{{ id }}" aria-label="{{ name }}" transform="translate({{ x }} {{ y }})">
+  <circle class="net-shape" r="{{ r }}"/>
+  <text class="net-word" y="{{ -r * 0.18 }}">{{ words }}</text>
+  <text class="net-symbol" y="{{ -r * 0.18 }}">{{ symbols|raised(true) }}</text>
+  <text class="net-number" y="{{ r * 0.52 }}" data-number>0</text>
+  {% if bias %}
+  <g class="net-bias" transform="translate({{ r * 0.74 }} {{ r * 0.74 }})"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">{{ "%+d"|format(bias)|replace("-", "−") }}</text></g>
+  {% endif %}
+</g>
+{%- endmacro %}
+
+{% macro network(g, net) -%}
+<svg class="net net-{{ g.id }}" viewBox="0 0 {{ g.size[0] }} {{ g.size[1] }}" role="group" aria-label="{{ net.label }}" data-net>
+  <path class="net-main" d="{{ g.input }}"/>
+  <g class="net-push" transform="translate({{ g.push[0] }} {{ g.push[1] }})"><circle r="{{ g.push[2] }}"/><text y="6">{{ net.button }}</text></g>
+  <path class="net-main net-step" d="{{ g.shift }}"/>
+  <path class="net-main" d="{{ g.output }}"/>
+  <path class="net-arrow" d="{{ g.arrows.input }}"/>
+  <path class="net-arrow" d="{{ g.arrows.output }}"/>
+  <g class="net-part net-loop" data-part="loop" aria-label="{{ net.parts.loop }}">
+    <path class="net-reach" d="{{ g.loop }}"/>
+    <path class="net-main" d="{{ g.loop }}"/>
+    <path class="net-arrow" d="{{ g.arrows.loop }}"/>
+    <path class="net-pulse" pathLength="100" d="{{ g.loop }}" data-loop-pulse/>
+    <text class="net-word net-side" x="{{ g.loop_name[0] }}" y="{{ g.loop_name[1] }}">{{ net.words.loop }}</text>
+  </g>
+  {% for id, from, to, weight, a, b, at in g.lines %}
+  {{ line(id, from, to, weight, a, b, g.upright, at) }}
+  {% endfor %}
+  {{ cell("now", g.now[0], g.now[1], g.side, net.words.now, "p(t)", none, "") }}
+  {{ cell("before", g.before[0], g.before[1], g.side, net.words.before, "p(t−1)", "delay", net.parts.delay) }}
+  {{ cell("last", g.last[0], g.last[1], g.side, net.words.last, "a^{2}(t−1)", none, "") }}
+  {{ neuron("press", g.press[0], g.press[1], g.r, net.words.press, "a^{1}_{1}(t)", net.parts.press) }}
+  {{ neuron("both", g.both[0], g.both[1], g.r, net.words.both, "a^{1}_{2}(t)", net.parts.both, -1) }}
+  {{ neuron("was", g.was[0], g.was[1], g.r, net.words.was, "a^{1}_{3}(t)", net.parts.was) }}
+  <g class="net-lamp" data-value="lamp" transform="translate({{ g.lamp[0] }} {{ g.lamp[1] }})">
+    <circle class="net-shape" r="{{ g.bulb }}"/>
+    <text class="net-word" y="{{ -g.bulb * 0.4 }}">{{ net.words.lamp }}</text>
+    <text class="net-symbol" y="{{ -g.bulb * 0.4 }}">{{ "a^{2}(t)"|raised(true) }}</text>
+    <text class="net-number" y="{{ g.bulb * 0.44 }}" data-number>0</text>
+  </g>
+  {% for text, x, y in g.captions %}
+  <text class="net-symbol net-caption" x="{{ x }}" y="{{ y }}">{{ text|raised(true) }}</text>
+  {% endfor %}
+</svg>
+{%- endmacro %}
+
+{% set wide = {
+  "id": "wide", "size": (1200, 580), "upright": false, "side": 118, "r": 62, "bulb": 94, "push": (96, 130, 79),
+  "input": "M96 130H240", "shift": "M320 189V231", "output": "M1074 275H1168",
+  "loop": "M980 369V500Q980 545 935 545H225Q180 545 180 500V485Q180 440 225 440H240",
+  "arrows": {"input": "M262 130L234 110V150Z", "output": "M1192 275L1164 255V295Z", "loop": "M262 440L234 420V460Z"},
+  "loop_name": (640, 532),
+  "now": (320, 130), "before": (320, 290), "last": (320, 440),
+  "press": (640, 90), "both": (640, 270), "was": (640, 440), "lamp": (980, 275),
+  "lines": [
+    ("now-press", "now", "press", 1, (379, 122), (578, 82), 0.42),
+    ("now-both", "now", "both", 1, (379, 142), (580, 252), 0.3),
+    ("before-press", "before", "press", -1, (379, 278), (580, 106), 0.3),
+    ("before-both", "before", "both", -1, (379, 298), (578, 274), 0.42),
+    ("last-both", "last", "both", 1, (379, 428), (584, 298), 0.5),
+    ("last-was", "last", "was", 1, (379, 446), (578, 446), 0.5),
+    ("press-lamp", "press", "lamp", 1, (702, 90), (896, 232), 0.45),
+    ("both-lamp", "both", "lamp", -2, (702, 270), (886, 275), 0.5),
+    ("was-lamp", "was", "lamp", 1, (702, 440), (896, 318), 0.45),
+  ],
+  "captions": [("TDL", 320, 60), ("TDL", 320, 525), ("IW^{1,1}", 476, 60), ("LW^{1,2}", 476, 498), ("b^{1}", 722, 332), ("LW^{2,1}", 800, 60)],
+} %}
+{% set upright = {
+  "id": "upright", "size": (390, 690), "upright": true, "side": 88, "r": 47, "bulb": 68, "push": (70, 60, 50),
+  "input": "M70 60V150", "shift": "M114 212H144", "output": "M132 600H26",
+  "loop": "M268 600H336Q376 600 376 560V150Q376 112 347 112Q318 112 318 141V150",
+  "arrows": {"input": "M70 169L55 147H85Z", "output": "M6 600L28 585V615Z", "loop": "M318 169L303 147H333Z"},
+  "loop_name": (262, 98),
+  "now": (70, 212), "before": (188, 212), "last": (318, 212),
+  "press": (70, 390), "both": (194, 390), "was": (318, 390), "lamp": (200, 600),
+  "lines": [
+    ("now-press", "now", "press", 1, (62, 256), (62, 343), 0.5),
+    ("now-both", "now", "both", 1, (84, 256), (176, 348), 0.26),
+    ("before-press", "before", "press", -1, (172, 256), (86, 348), 0.26),
+    ("before-both", "before", "both", -1, (192, 256), (194, 343), 0.55),
+    ("last-both", "last", "both", 1, (304, 256), (214, 349), 0.42),
+    ("last-was", "last", "was", 1, (322, 256), (322, 343), 0.5),
+    ("press-lamp", "press", "lamp", 1, (70, 437), (158, 549), 0.42),
+    ("both-lamp", "both", "lamp", -2, (194, 437), (200, 532), 0.55),
+    ("was-lamp", "was", "lamp", 1, (318, 437), (242, 549), 0.42),
+  ],
+  "captions": [("TDL", 129, 160), ("IW^{1,1}", 128, 330), ("LW^{1,2}", 268, 330), ("b^{1}", 262, 434), ("LW^{2,1}", 194, 474)],
+} %}

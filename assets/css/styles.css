@@ -735,124 +735,368 @@ input[type="range"]::-moz-range-thumb {
   line-height: 1.3;
 }
 
-/* The magnet -------------------------------------------------------------- */
+/* The light switch: a network drawn part by part ---------------------------- */
 
-.magnet {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
-  gap: clamp(2rem, 5vw, 5rem);
-  align-items: center;
-}
-
-.modes {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 2rem;
-}
-
-.mode h4 {
-  font-size: inherit;
-}
-
-.mode button {
-  width: 100%;
-  padding: 0.35rem 1.2rem 0.45rem;
-  border: 0;
-  border-radius: var(--round);
-  background: none;
+.switch {
+  --wire: #ffffff;
+  --minus: #ffb199;
+  --bead: var(--orange);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   color: var(--ink);
-  font: inherit;
-  font-size: clamp(1.4rem, 2vw, 1.9rem);
-  font-stretch: 108%;
-  font-weight: 760;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  text-align: left;
-  cursor: pointer;
+  transition: color 450ms;
 }
 
-.mode-body {
-  padding: 0 1.2rem 1rem;
-}
-
-.mode-uses {
-  margin-top: 0.35rem;
-  color: var(--ink-faint);
-  font-size: 0.98rem;
-}
-
-.is-live .mode {
-  border-radius: var(--round);
-  transition: background-color 200ms;
-}
-
-.is-live .mode:not(.is-on):hover {
-  background: var(--surface);
-}
-
-.is-live .mode.is-on {
-  background: #fff;
-  color: var(--night);
+.switch.is-lit {
   --ink: var(--night);
-  --ink-faint: #50535f;
-  padding-top: 0.55rem;
+  --ink-soft: #33353f;
+  --wire: var(--night);
+  --minus: #9a2600;
+  --bead: #ffffff;
+  --paper: var(--sun);
+  --surface: #f0bf22;
+
+  background-color: var(--sun);
+  transition: color 450ms, background-color 0s 700ms; /* once the glow has covered it */
 }
 
-.is-live .mode:not(.is-on) .mode-body {
+.switch-glow {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--sun);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 650ms cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.switch.is-lit .switch-glow {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.switch .chapter-text > p {
+  transition: color 450ms;
+}
+
+.switch h3 {
+  font-size: clamp(2.1rem, 4.1vw, 4rem);
+}
+
+.plain [data-switch-task] {
   display: none;
 }
 
-.magnet-stage canvas {
+.switch-stage {
+  position: relative;
+  width: min(100%, max(50rem, 206.9svh - 47rem));
+  margin: clamp(1.5rem, 3vw, 2.5rem) auto 0;
+}
+
+.net {
+  display: block;
   width: 100%;
-  height: clamp(20rem, 58svh, 36rem);
-  cursor: ns-resize;
-  touch-action: pan-y;
+  height: auto;
+  overflow: visible;
 }
 
-.magnet-legend {
-  display: flex;
-  gap: 1.4rem;
-  font-size: 1rem;
-  font-weight: 600;
+.net-upright {
+  display: none;
 }
 
-.key-real::before,
-.key-net::before {
-  display: inline-block;
-  width: 0.85em;
-  height: 0.85em;
-  margin-right: 0.45em;
+.net-push circle {
+  fill: var(--orange);
+}
+
+.net .net-push text {
+  fill: #0e0f13;
+}
+
+.is-live .net-push {
+  display: none;
+}
+
+.net text {
+  fill: var(--ink);
+  font-size: 20px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  text-anchor: middle;
+  pointer-events: none;
+  transition: fill 450ms;
+}
+
+.net path {
+  fill: none;
+}
+
+.net-main {
+  stroke: var(--wire);
+  stroke-width: 15;
+  transition: stroke 450ms, opacity 200ms;
+}
+
+.net-step {
+  stroke-dasharray: 3 7;
+}
+
+.net-reach {
+  stroke: transparent;
+  stroke-width: 46;
+  pointer-events: stroke;
+}
+
+.net-wire {
+  stroke: var(--wire);
+  stroke-width: 5;
+  opacity: 0.4;
+  transition: stroke 450ms, opacity 200ms, stroke-width 200ms;
+}
+
+.is-minus .net-wire {
+  stroke: var(--minus);
+}
+
+.net-line.is-on .net-wire {
+  stroke-width: 9;
+  opacity: 1;
+}
+
+.net-pulse {
+  stroke: var(--bead);
+  stroke-width: 7;
+  stroke-dasharray: 15 200;
+  stroke-dashoffset: 16;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.net-line.is-on .net-pulse,
+.net .net-arrow {
+  fill: var(--wire);
+  transition: fill 450ms;
+}
+
+.is-looping .net-loop .net-pulse {
+  opacity: 1;
+}
+
+.net-line.is-on .net-pulse {
+  stroke-width: 4;
+}
+
+.net-tag {
+  fill: var(--blue);
+  transition: fill 450ms;
+}
+
+.is-lit .net-tag {
+  fill: var(--sun);
+}
+
+.net .net-weight {
+  font-size: 18px;
+  font-weight: 780;
+}
+
+.net .is-minus .net-weight,
+.net .net-bias .net-weight {
+  fill: var(--minus);
+}
+
+.net-bias .net-tag {
+  stroke: var(--wire);
+  stroke-width: 3;
+}
+
+.net-shape {
+  fill: var(--blue);
+  stroke: var(--wire);
+  stroke-width: 5;
+  transition: fill 260ms, stroke 450ms;
+}
+
+.is-lit .net-shape {
+  fill: var(--sun);
+}
+
+.net .is-on > .net-shape {
+  fill: var(--wire);
+}
+
+.net .is-on > :is(.net-word, .net-symbol, .net-number) {
+  fill: var(--blue);
+}
+
+.is-lit .net .is-on > :is(.net-word, .net-symbol, .net-number) {
+  fill: var(--sun);
+}
+
+.net-lamp.is-on > .net-shape,
+.is-lit .net-lamp.is-on > .net-shape {
+  fill: #ffffff;
+}
+
+.is-lit .net .net-lamp.is-on > text {
+  fill: var(--night);
+}
+
+.net .net-number {
+  font-size: 44px;
+  font-weight: 820;
+}
+
+.net .net-lamp .net-number {
+  font-size: 78px;
+}
+
+.net .net-lamp .net-word,
+.net .net-lamp .net-symbol {
+  font-size: 26px;
+}
+
+.net-symbol {
+  display: none;
+}
+
+.has-symbols .net-symbol {
+  display: block;
+}
+
+.has-symbols .net-word {
+  display: none;
+}
+
+.net .net-caption {
+  font-size: 25px;
+  font-weight: 760;
+}
+
+.is-live .net-part[data-part] {
+  cursor: pointer;
+  outline: none;
+}
+
+.is-live .net-part[data-part]:is(:hover, :focus-visible) > .net-shape {
+  stroke-width: 11;
+}
+
+.is-live .net-loop:is(:hover, :focus-visible) > .net-main {
+  stroke-width: 22;
+}
+
+.net-line.is-out {
+  opacity: 0.12;
+}
+
+.net-part.is-out > :is(.net-shape, .net-main) {
+  stroke-dasharray: 4 9;
+  fill: none;
+}
+
+.net-part.is-out {
+  opacity: 0.55;
+}
+
+.push {
+  position: absolute;
+  top: 22.4%;
+  left: 8%;
+  width: 13.2%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: #fff;
-  vertical-align: -0.08em;
-  content: "";
+  background: var(--orange);
+  box-shadow: 0 0.7rem 0 #a62f05;
+  color: var(--night);
+  font: inherit;
+  font-size: clamp(1.15rem, 2vw, 1.8rem);
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  transform: translate(-50%, calc(-50% - 0.35rem));
+  transition: transform 90ms, box-shadow 90ms;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
-.key-net::before {
-  background: none;
-  box-shadow: inset 0 0 0 0.22em var(--sun);
+.push.is-down {
+  box-shadow: 0 0.1rem 0 #a62f05;
+  transform: translate(-50%, calc(-50% + 0.25rem));
 }
 
-.magnet-controls {
+.push:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 0.9rem;
+}
+
+.switch-foot {
   display: grid;
-  grid-template-columns: auto minmax(8rem, 1fr) 12.5rem;
-  gap: 1.1rem;
-  align-items: center;
-  margin-top: 0.9rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.9rem 2rem;
+  align-items: start;
+  margin-top: 1.4rem;
+}
+
+.switch-foot .readout {
+  min-height: 1.4em;
+}
+
+.switch-equation {
+  grid-column: 1 / -1;
+  font-size: clamp(1rem, 1.35vw, 1.3rem);
   font-weight: 640;
+  line-height: 1.7;
 }
 
-.magnet-controls label {
-  min-width: 4.4rem;
+.switch:not(.has-symbols) .switch-equation {
+  display: none;
 }
 
-.magnet-stage .readout {
-  margin-top: 0.7rem;
-  min-height: 1.5em;
+.switch-equation sup {
+  font-size: 0.68em;
+  line-height: 0;
+}
+
+.uses {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7.2fr);
+  gap: 1.6rem clamp(1.2rem, 3vw, 3rem);
+  padding-block: clamp(3rem, 6vw, 6rem) 0;
+}
+
+.uses h3 {
+  max-width: 13em;
+  font-size: clamp(1.5rem, 2.3vw, 2.3rem);
+  font-stretch: 112%;
+  font-weight: 780;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.uses dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem clamp(1.2rem, 3vw, 3rem);
+  margin: 0;
+}
+
+.uses dt {
+  font-size: clamp(1.15rem, 1.5vw, 1.45rem);
+  font-weight: 740;
+  letter-spacing: -0.02em;
+}
+
+.uses dd {
+  margin: 0.2rem 0 0;
+  color: var(--ink-soft);
 }
 
 /* Black boxes ------------------------------------------------------------- */
 
+.switch .chapter-text,
 .inside .chapter-text,
 .written .chapter-text {
   display: grid;
@@ -861,6 +1105,7 @@ input[type="range"]::-moz-range-thumb {
   align-items: end;
 }
 
+.switch .chapter-text > p,
 .inside .chapter-text > p,
 .written .chapter-text > p {
   margin: 0;
@@ -1874,9 +2119,10 @@ input[type="range"]::-moz-range-thumb {
     padding: 1.2rem var(--gutter) 0;
   }
 
-  .magnet,
   .box-stage,
   .written .box-stage,
+  .uses,
+  .switch .chapter-text,
   .inside .chapter-text,
   .written .chapter-text,
   .closing,
@@ -1887,6 +2133,50 @@ input[type="range"]::-moz-range-thumb {
 
   .written .box {
     order: 0;
+  }
+
+  .net-wide {
+    display: none;
+  }
+
+  .net-upright {
+    display: block;
+  }
+
+  .switch-stage {
+    width: min(100%, 30rem);
+  }
+
+  .net text {
+    font-size: 15.5px;
+  }
+
+  .net .net-weight {
+    font-size: 15.5px;
+  }
+
+  .net .net-number {
+    font-size: 31px;
+  }
+
+  .net .net-lamp .net-number {
+    font-size: 54px;
+  }
+
+  .net .net-lamp .net-word,
+  .net .net-lamp .net-symbol,
+  .net .net-caption {
+    font-size: 18px;
+  }
+
+  .net-main {
+    stroke-width: 11;
+  }
+
+  .push {
+    top: 8.7%;
+    left: 17.95%;
+    width: 26%;
   }
 
   .group-end {
@@ -2006,13 +2296,20 @@ input[type="range"]::-moz-range-thumb {
     padding: 0.8rem 1rem 0.85rem;
   }
 
-  .magnet-controls {
-    grid-template-columns: auto 1fr;
+  .switch-foot {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .magnet-controls .button {
-    grid-column: 1 / -1;
+  .switch-foot .button {
     justify-self: start;
+  }
+
+  .switch-foot .readout {
+    min-height: 3.9em;
+  }
+
+  .uses dl {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .keys button {
@@ -2144,7 +2441,10 @@ input[type="range"]::-moz-range-thumb {
   .skip-link,
   .doors,
   .box-stage,
-  .magnet-stage,
+  .push,
+  .switch-foot,
+  .switch-glow,
+  .net-pulse,
   .compare,
   .undo-field,
   .stacks,
@@ -2178,11 +2478,38 @@ input[type="range"]::-moz-range-thumb {
     transform: none !important;
   }
 
-  .is-live .mode .mode-body {
+  .switch {
+    --wire: #000;
+    --minus: #000;
+    --blue: #fff;
+    --sun: #fff;
+  }
+
+  .switch-stage {
+    width: 100%;
+    margin: 0.3cm 0;
+  }
+
+  .net-wide {
+    display: block;
+  }
+
+  .net-upright {
+    display: none;
+  }
+
+  .net-push {
     display: block !important;
   }
 
-  .modes,
+  [data-switch-task] {
+    display: none;
+  }
+
+  .net-push circle {
+    fill: #ddd;
+  }
+
   .undo-steps,
   .cell-flow {
     display: grid !important;
@@ -2194,7 +2521,6 @@ input[type="range"]::-moz-range-thumb {
     width: auto !important;
   }
 
-  .mode,
   .cell-net {
     padding: 0 !important;
     background: none !important;

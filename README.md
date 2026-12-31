@@ -88,7 +88,7 @@ No CDN requests, no trackers, no build step on the server.
 | Where | What it does | File |
 | ----- | ------------ | ---- |
 | Home, top | One line runs through three doors: it loops, goes out and back, and breaks. Scrolling opens the first door. | `opening.js` |
-| "It can stand in for a machine." | A network that has learned a floating magnet forecasts, controls, and catches faults. Its feedback loop can be cut. | `magnet.js` |
+| "One you can read." | A two-layer NARX network with three ReLU neurons is a light switch. Press the button, or take a part out to see what it was for. | `switch.js` |
 | "We open it up." and "Or skip the training." | Two networks play a tune back after a silence, one trained and one with weights written by rule. Each opens to show how it keeps the tune. | `box.js`, `narx.js` |
 | "Simulations that run backward" | Scroll position is simulated time. A word turns into waves, and undoing the steps brings it back exactly. | `undo.js`, `field.js` |
 | "Composite damage, predicted fast" | A zoom from a wing to its fibers, and one fiber to pull until it breaks. | `layers.js`, `cell.js` |
@@ -100,18 +100,22 @@ stored, stiffness left) are computed in the visitor's browser, not typed in.
 
 The networks were made for this page. They are not networks from the papers.
 
+The light switch is drawn by `templates/network.html.j2`, in a wide and an upright
+layout, and its 16 weights are written in `assets/js/switch.js`. It follows the
+notation of Hagan: input delays 0 and 1, feedback delay 1, a `poslin` layer and a
+linear layer. `make test` checks that the drawing shows the weights that run.
+
 | File | Networks | Made by |
 | ---- | -------- | ------- |
 | `assets/data/tune.json` | `fixed` and `many`: trained, 30 neurons, 13 feedback taps, 4,540 weights | `scripts/train_melody.py` (PyTorch, GPU) |
 | `assets/data/tune.json` | `written`: 20 neurons, 1 feedback tap, 630 weights, no training | `scripts/write_melody.py`, which also checks all 2,097,152 tunes |
-| `assets/data/magnet.json` | 12 neurons, 3 feedback taps, 85 weights | `scripts/train_magnet.py` (PyTorch, GPU) |
 
 The wave is an illustration of exact reversal, not the REMAT integrator, and the
 breaking fiber is a simplified simulation, not the published networks.
 
 With reduced motion switched on, nothing moves by itself and the page is laid
-out flat. Without JavaScript, or if a script fails to load, the text stays and
-the empty drawings are removed.
+out flat. Without JavaScript, or if a script fails to load, the text and the
+light-switch drawing stay and the empty drawings are removed.
 
 ### Colors
 
@@ -144,7 +148,7 @@ make portrait    # regenerate the portrait from content/portrait-source.png
 make previews    # browser captures of every page into previews/
 ```
 
-`make test` runs 99 checks. They cover content and links, accessibility in both
+`make test` runs 101 checks. They cover content and links, accessibility in both
 themes and while the page is moving, layout from 320 to 1920 pixels wide, print,
 reduced motion, and missing scripts. They also check that the simulation returns
 to the exact numbers it started from and that the networks do what the page says.

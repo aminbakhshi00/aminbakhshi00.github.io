@@ -118,9 +118,11 @@ def test_home_page_is_a_short_portfolio(soups: dict[str, BeautifulSoup]) -> None
     ids = [str(tag["id"]) for tag in main.find_all(id=True)]
     assert [f"#{name}" for name in ids if f"#{name}" in doors] == doors
 
-    text = _text(BeautifulSoup(str(main), "html.parser"))
-    assert PROFILE["about"]["lead"].lower() in text
-    assert len(text.split()) < 850
+    text = BeautifulSoup(str(main), "html.parser")
+    assert PROFILE["about"]["lead"].lower() in _text(text)
+    for drawing in text.find_all("svg"):  # labels, of which one of two layouts is shown
+        drawing.decompose()
+    assert len(_text(text).split()) < 780
 
 
 def test_cv_content_is_present(soups: dict[str, BeautifulSoup]) -> None:
@@ -187,10 +189,8 @@ def test_projects_are_ranked_the_same_everywhere(
 def test_numbers_on_the_page_match_the_networks(soups: dict[str, BeautifulSoup]) -> None:
     text = _text(soups["index.html"])
     tune = json.loads((ROOT / "assets/data/tune.json").read_text(encoding="utf-8"))
-    magnet = json.loads((ROOT / "assets/data/magnet.json").read_text(encoding="utf-8"))
     for network in ("many", "written"):
         assert f"{len(tune[network]['weights']):,} weights" in text
-    assert f"with {len(magnet['weights'])} weights" in text
     assert f"{8**7:,} tunes" in text
 
 
@@ -562,78 +562,174 @@ def test_doors_keep_their_words_clear(
     assert touched == []
 
 
-def test_magnet_network_works_as_the_page_says(page: Page, site_url: str) -> None:
-    """Closed loop: it follows, it plans, it notices, and it needs its loop."""
+PARTS = ("delay", "loop", "press", "both", "was")
+
+
+def test_light_switch_network(page: Page, site_url: str) -> None:
+    """Three neurons are a light switch, and every part has the job the page gives it."""
 
     page.goto(f"{site_url}/404.html")
+    for name in ("gsap", "ScrollTrigger"):
+        page.add_script_tag(url=f"{site_url}/assets/js/vendor/{name}.min.js")
     result = page.evaluate(
-        """async () => {
-          const { MagnetNet, move, plan } = await import("/assets/js/magnet.js");
-          const net = new MagnetNet(await (await fetch("/assets/data/magnet.json")).json());
-          let seed = 5;
-          const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-          const follow = ({ load = 1, cut = false } = {}) => {
-            let current = 1.9;
-            let real = [(5 * current * current) / 9.8, 0];
-            let past = [real[0], real[0], real[0]];
-            let total = 0;
-            for (let t = 0; t < 600; t += 1) {
-              const before = current;
-              if (t % 12 === 0) current = 1.2 + 1.4 * random();
-              const said = net.next(cut ? [1.8, 1.8, 1.8] : past, current, before);
-              real = move(real, current, load);
-              past = [said, past[0], past[1]];
-              total += Math.abs(said - real[0]);
-            }
-            return total / 600;
+        """async (parts) => {
+          const { NET, step } = await import("/assets/js/switch.js");
+          const run = (presses, out = null) => {
+            let state = { now: 0, a2: 0 };
+            return presses.map((now) => {
+              state = step({ now, before: state.now, last: state.a2 }, out);
+              return state.a2;
+            });
           };
-          const control = [0.9, 3.1, 1.6].map((target) => {
-            let real = [1.8, 0];
-            let past = [1.8, 1.8, 1.8];
-            let before = 1.9;
-            for (let t = 0; t < 40; t += 1) {
-              const [current] = plan(net, past, before, target).currents;
-              real = move(real, current);
-              past = [real[0], past[0], past[1]];
-              before = current;
-            }
-            return Math.abs(real[0] - target);
-          });
-          return { size: net.size, usual: follow(), loaded: follow({ load: 1.5 }), cut: follow({ cut: true }), control };
-        }"""
+          // Every way to work the button for twelve steps.
+          let wrong = 0;
+          for (let code = 0; code < 4096; code += 1) {
+            const presses = Array.from({ length: 12 }, (_, i) => (code >> i) & 1);
+            let light = 0;
+            const want = presses.map((now, i) => (light ^= now && !presses[i - 1] ? 1 : 0));
+            if (String(run(presses)) !== String(want)) wrong += 1;
+          }
+          const tap = [1, 0, 0, 1, 0, 0];
+          const hold = [1, 1, 1, 1, 1, 1];
+          return {
+            wrong, net: NET,
+            tap: Object.fromEntries(parts.map((part) => [part, run(tap, part)])),
+            hold: Object.fromEntries(parts.map((part) => [part, run(hold, part)])),
+          };
+        }""",
+        list(PARTS),
     )
-    assert result["size"] == 85
-    assert result["usual"] < 0.03, result
-    assert result["loaded"] > 10 * result["usual"], result
-    assert result["cut"] > 10 * result["usual"], result
-    assert max(result["control"]) < 0.12, result
+    assert result["wrong"] == 0
+    assert result["hold"]["delay"] == [1, 0, 1, 0, 1, 0]  # one long press looks like many
+    assert result["tap"]["loop"] == result["tap"]["was"] == [1, 0, 0, 1, 0, 0]  # forgets
+    assert result["tap"]["press"] == [0] * 6  # never sees the button
+    assert min(result["tap"]["both"]) == 1  # cannot go off
+
+    # The numbers in the drawing are the weights that run.
+    net, neurons = result["net"], ("press", "both", "was")
+    want = {}
+    for i, neuron in enumerate(neurons):
+        for source, weights in (("now", net["IW11"][0]), ("before", net["IW11"][1]), ("last", net["LW12"][0])):
+            want[f"{source}-{neuron}"] = weights[i]
+        want[f"{neuron}-lamp"] = net["LW21"][i]
+    want = {line: weight for line, weight in want.items() if weight}
+    page.goto(f"{site_url}/index.html")
+    for drawing in page.locator("[data-net]").all():
+        drawn = drawing.evaluate(
+            """(net) => Object.fromEntries([...net.querySelectorAll("[data-line]")].map((line) =>
+              [line.dataset.line, Number(line.querySelector(".net-weight").textContent.replace("−", "-"))]))"""
+        )
+        assert drawn == want
+        assert drawing.locator(".net-bias .net-weight").text_content() == "−1"
+    assert net["b1"] == [0, -1, 0] and net["b2"] == 0
 
 
-def test_magnet_modes_in_the_page(page: Page, site_url: str) -> None:
+@pytest.mark.parametrize("width", (390, 1440))
+def test_light_switch_in_the_page(page: Page, site_url: str, width: int) -> None:
+    page.emulate_media(reduced_motion="reduce")  # so that it does not press itself
+    _open_home(page, site_url, width)
+    _scroll(page, "[data-switch]", 0, 300)
+    button = page.locator("[data-switch-button]")
+    status = page.locator("[data-switch-status]")
+    section = page.locator("[data-switch]")
+    part = lambda name: page.locator(f"[data-net]:visible [data-part='{name}']")  # noqa: E731
+    lit = re.compile(r"\bis-lit\b")
+    expect(status).to_have_text("Off. Press the button.")
+
+    # By pointer, then by keyboard, and by a bare click as a screen reader sends it.
+    button.click()
+    expect(section).to_have_class(lit)
+    expect(status).to_contain_text("On.")
+    results = Axe().run(page, "[data-switch]")
+    assert results.violations_count == 0, results.response.get("violations", [])
+    button.press("Enter")
+    expect(section).not_to_have_class(lit)
+    button.evaluate("(element) => element.click()")
+    expect(section).to_have_class(lit)
+
+    # Holding the button is one press, until the input delay is taken out.
+    def key(name: str) -> None:
+        button.evaluate(
+            "(element, name) => element.dispatchEvent(new KeyboardEvent(name, { key: ' ' }))", name
+        )
+
+    key("keydown")
+    expect(section).not_to_have_class(lit)
+    page.wait_for_timeout(2200)
+    expect(section).not_to_have_class(lit)
+    key("keyup")
+    part("delay").press("Enter")
+    expect(part("delay")).to_have_attribute("aria-pressed", "true")
+    expect(status).to_contain_text("one long press looks like many")
+    key("keydown")
+    for _ in range(2):
+        expect(section).to_have_class(lit)
+        expect(section).not_to_have_class(lit)
+    key("keyup")
+    page.locator("[data-switch-back]").click()
+    expect(part("delay")).to_have_attribute("aria-pressed", "false")
+
+    # Without the loop the light goes out by itself.
+    part("loop").focus()
+    page.keyboard.press("Enter")
+    expect(status).to_contain_text("it forgets the light at once")
+    button.click()
+    expect(section).to_have_class(lit)
+    expect(section).not_to_have_class(lit)
+
+    symbols = page.locator("[data-switch-symbols]")
+    equation = page.locator(".switch-equation")
+    expect(equation).to_be_hidden()
+    symbols.click()
+    expect(equation).to_be_visible()
+    expect(symbols).to_have_attribute("aria-pressed", "true")
+
+
+def test_light_never_flashes_quickly(page: Page, site_url: str) -> None:
+    """Fast clicking must stay below three flashes a second."""
+
+    page.emulate_media(reduced_motion="reduce")
     _open_home(page, site_url)
-    _scroll(page, "[data-magnet]", 0, 300)
-    page.evaluate("works.magnet.then((part) => { window.magnet = part; })")
-    page.wait_for_function("window.magnet")
-    status = page.locator("[data-magnet-status]")
-    action = page.locator("[data-magnet-action]")
-    slider = page.locator("[data-magnet-slider]")
-    expect(status).to_have_text("The network keeps up without ever seeing the magnet.")
-    action.click()
-    expect(status).to_have_text("Without its own last answers, it is lost.")
+    _scroll(page, "[data-switch]", 0, 300)
+    changes = page.evaluate(
+        """() => new Promise((resolve) => {
+          const section = document.querySelector("[data-switch]");
+          const button = document.querySelector("[data-switch-button]");
+          let changes = 0;
+          let lit = section.classList.contains("is-lit");
+          new MutationObserver(() => {
+            const now = section.classList.contains("is-lit");
+            if (now !== lit) changes += 1;
+            lit = now;
+          }).observe(section, { attributes: true, attributeFilter: ["class"] });
+          const clicks = setInterval(() => button.click(), 60);
+          setTimeout(() => { clearInterval(clicks); resolve(changes); }, 3000);
+        })"""
+    )
+    assert 2 <= changes <= 3 * 2 * 3
 
-    page.locator("[data-mode='control']").click()
-    expect(action).to_be_hidden()
-    _set_slider(page, "[data-magnet-slider]", 80)
-    page.wait_for_function("Math.abs(magnet.state.height - 2.8) < 0.15", timeout=10_000)
-    expect(status).to_contain_text("169 futures")
 
-    page.locator("[data-mode='faults']").click()
-    _set_slider(page, "[data-magnet-slider]", 60)
-    expect(status).to_have_text("All as expected.")
-    action.click()
-    expect(status).to_have_text("Something is wrong with the magnet.", timeout=10_000)
-    expect(action).to_have_text("Take the weight off")
-    assert slider.input_value() == "60"  # the demonstration leaves a visitor alone
+def test_network_labels_fit(page: Page, site_url: str) -> None:
+    """Words, symbols and weights stay inside their shapes, in both layouts."""
+
+    page.emulate_media(reduced_motion="reduce")
+    for width in (360, 1440):
+        _open_home(page, site_url, width)
+        page.wait_for_timeout(300)
+        for _ in range(2):
+            wide = page.evaluate(
+                """() => [...document.querySelectorAll("[data-value]")]
+                  .filter((node) => node.getClientRects().length && node.closest("svg").clientWidth)
+                  .flatMap((node) => {
+                    const shape = node.querySelector(".net-shape").getBBox();
+                    return [...node.querySelectorAll(":scope > text")]
+                      .filter((text) => text.getClientRects().length && text.textContent.trim())
+                      .filter((text) => text.getBBox().width > shape.width * 0.9)
+                      .map((text) => text.textContent);
+                  })"""
+            )
+            assert wide == []
+            page.locator("[data-switch-symbols]").click()
 
 
 def _step_at(page: Page, part: float) -> None:
@@ -774,7 +870,7 @@ def test_reduced_motion_keeps_everything_still(page: Page, site_url: str) -> Non
     expect(page.locator("#narx h2")).to_be_visible()
     for step in page.locator("[data-undo-step]").all():
         expect(step).to_be_visible()
-    _scroll(page, "[data-magnet]", 0, 300)
+    _scroll(page, "[data-inside]", 0, 300)
     expect(page.locator("[data-box='written']")).to_be_visible()
     _scroll(page, "[data-compare]", 0, 300)
     expect(page.locator("[data-waits]")).to_be_visible(timeout=15_000)
@@ -798,29 +894,19 @@ def test_home_page_recovers_when_a_script_is_missing(
     expect(page.locator("html")).not_to_have_class(re.compile(r"\bsim\b"), timeout=8_000)
     for selector in ("#narx h2", "[data-undo-step='exact'] h3", "#layers .closing-text"):
         expect(page.locator(selector)).to_be_visible()
-    for selector in ("[data-magnet-stage]", "[data-box='fixed']", "[data-cell-load]", ".zoom", ".doors-line"):
+    for selector in ("[data-switch-button]", "[data-switch-task]", "[data-box='fixed']", "[data-cell-load]", ".zoom", ".doors-line"):
         expect(page.locator(selector)).to_be_hidden()
 
 
-@pytest.mark.parametrize(
-    ("missing", "gone", "kept"),
-    (
-        ("tune.json", "[data-box='fixed']", "[data-magnet-stage]"),
-        ("magnet.json", "[data-magnet-stage]", "[data-box='fixed']"),
-    ),
-)
-def test_text_remains_when_a_network_is_missing(
-    page: Page, site_url: str, missing: str, gone: str, kept: str
-) -> None:
-    page.route(f"**/{missing}", lambda route: route.abort())
+def test_text_remains_when_the_networks_are_missing(page: Page, site_url: str) -> None:
+    page.route("**/tune.json", lambda route: route.abort())
     page.goto(f"{site_url}/index.html")
     page.wait_for_function("window.works?.cell")
-    _scroll(page, "[data-magnet]", 0, 300)
-    expect(page.locator(kept)).to_be_visible()
-    expect(page.locator(gone)).to_be_hidden()
-    for part, heading in zip((".magnet", ".inside", ".written"), page.locator(".chapter h3").all()):
+    expect(page.locator("[data-switch-button]")).to_be_visible()
+    for part, heading in zip((".switch", ".inside", ".written"), page.locator(".chapter h3").all()):
         _scroll(page, part, 0, 300)
         expect(heading).to_be_visible()
+    expect(page.locator("[data-box='fixed']")).to_be_hidden()
 
 
 def test_dots_keep_their_colors_without_webgl(page: Page, site_url: str) -> None:
@@ -947,7 +1033,7 @@ def test_written_network_makes_no_mistakes(page: Page, site_url: str) -> None:
 
 def test_boxes_open_and_answer(page: Page, site_url: str) -> None:
     _open_home(page, site_url)
-    _scroll(page, "[data-magnet]", 0, 300)
+    _scroll(page, "[data-inside]", 0, 0)
     trained, written = page.locator("[data-box='fixed']"), page.locator("[data-box='written']")
     expect(trained).to_be_visible()
     verdict = trained.locator("[data-box-verdict]")

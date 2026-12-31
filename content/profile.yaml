@@ -88,30 +88,43 @@ narx:
     - { text: "A network that", stretch: 75, em: 5.18 }
     - { text: "listens to itself", stretch: 125, em: 7.86 }
   text: >-
-    A NARX network predicts what happens next from two things: what you do now,
-    and its own last few answers.
+    A NARX network predicts what happens next from two things: what you do, and
+    its own last few answers.
   signal: "what you do"
   loop: "its own last answers"
   answer: "what happens next"
 
-  magnet:
-    heading: "It can stand in for a machine."
+  # A two-layer NARX network small enough to read: a light switch
+  # (templates/network.html.j2 draws it, assets/js/switch.js runs it).
+  switch:
+    heading: "One you can read."
     text: >-
-      This one, with 85 weights, has learned how a magnet floats above a coil.
-      Three things you can do with it:
-    modes:
-      - id: "forecast"
-        name: "Forecast"
-        text: "Move the magnet. The network follows and looks ahead, from its own answers alone."
-        uses: "Energy demand, river flow, engines"
-      - id: "control"
-        name: "Control"
-        text: "Move the target. The network tries 169 plans and picks the best, ten times a second."
-        uses: "Robots, aircraft, chemical plants"
-      - id: "faults"
-        name: "Catch faults"
-        text: "Add a weight. The magnet drops, the network says it should not, and the gap is the alarm."
-        uses: "Turbines, pumps, sensors"
+      This NARX network is a light switch. Three ReLU neurons, no training.
+    task: "Press the button. Then touch any part to take it out, and see what it was for."
+    label: "The network, from the button to the light"
+    button: "Press"
+    words:
+      now: "now"
+      before: "before"
+      last: "last"
+      press: "new press"
+      both: "both"
+      was: "was on"
+      lamp: "light"
+      loop: "its own last answer"
+    parts:
+      delay: "Take out the input delay"
+      loop: "Take out the feedback loop"
+      press: "Take out the neuron that sees a new press"
+      both: "Take out the neuron that sees a press while the light is on"
+      was: "Take out the neuron that sees the light was on"
+    symbols: "Show the symbols"
+    back: "Put it back"
+    uses_heading: "Larger ones learn real machines."
+    uses:
+      - { name: "Forecast", text: "Energy demand, river flow, engines" }
+      - { name: "Control", text: "Robots, aircraft, chemical plants" }
+      - { name: "Catch faults", text: "Turbines, pumps, sensors" }
 
   inside:
     heading: "We open it up."
@@ -143,8 +156,8 @@ narx:
     checked: "Checked on all 2,097,152 tunes it can be given: no mistakes."
     note: >-
       So far this works for tasks we can state exactly. The networks here were
-      made for this page, the written one by Claude. Those in our paper face
-      longer tests.
+      made for this page. The light switch and the written one are by Claude.
+      Those in our paper face longer tests.
 
 backward:
   title:

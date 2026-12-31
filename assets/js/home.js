@@ -2,7 +2,7 @@
    page reads as plain text without any of this. */
 import { ScrollTrigger, calm, gsap } from "./kit.js";
 import { startOpening } from "./opening.js";
-import { startMagnet } from "./magnet.js";
+import { startSwitch } from "./switch.js";
 import { startBoxes } from "./box.js";
 import { startUndo } from "./undo.js";
 import { startCell, startZoom } from "./layers.js";
@@ -99,12 +99,9 @@ if (gsap && ScrollTrigger) {
     works.undo = startUndo(page("undo"));
     works.zoom = startZoom(page("zoom"));
     works.cell = startCell(page("cell"));
-    const magnet = page("magnet");
-    works.magnet = near(magnet, () => startMagnet(magnet)).then((part) => {
-      ScrollTrigger.refresh();
-      return part;
-    });
-    works.boxes = near(magnet, () => startBoxes(magnet.parentElement)).then((part) => {
+    works.light = startSwitch(page("switch"));
+    const inside = page("inside");
+    works.boxes = near(inside, () => startBoxes(inside.parentElement)).then((part) => {
       ScrollTrigger.refresh();
       return part;
     });

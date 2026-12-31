@@ -1,5 +1,6 @@
 {% extends "base.html.j2" %}
 {% from "macros.html.j2" import lockup %}
+{% from "network.html.j2" import network, wide, upright %}
 
 {% block document_title %}{{ site.name }} · {{ site.department }}, {{ site.affiliation }}{% endblock %}
 
@@ -91,35 +92,40 @@
     </div>
 
     <section class="world world-narx" aria-label="{{ hello.doors[0].name }}">
-      <div class="shell chapter magnet" data-magnet data-source="assets/data/magnet.json">
-        <div class="chapter-text">
-          <h3>{{ narx.magnet.heading }}</h3>
-          <p>{{ narx.magnet.text }}</p>
-          <ul class="modes">
-            {% for mode in narx.magnet.modes %}
-            <li class="mode" data-mode-item="{{ mode.id }}">
-              <h4><button type="button" aria-pressed="{{ 'true' if loop.first else 'false' }}" data-mode="{{ mode.id }}">{{ mode.name }}</button></h4>
-              <div class="mode-body">
-                <p>{{ mode.text }}</p>
-                <p class="mode-uses">{{ mode.uses }}</p>
-              </div>
-            </li>
-            {% endfor %}
-          </ul>
-        </div>
-        <div class="magnet-stage" data-magnet-stage hidden>
-          <canvas aria-hidden="true" data-magnet-canvas></canvas>
-          <p class="magnet-legend" aria-hidden="true"><span class="key-real">the magnet</span><span class="key-net">the network</span></p>
-          <div class="magnet-controls">
-            <label for="magnet-level" data-magnet-label>Current</label>
-            <input id="magnet-level" type="range" min="0" max="100" value="50" data-magnet-slider>
-            <button class="button" type="button" data-magnet-action>Cut the loop</button>
+      <div class="chapter switch" data-switch>
+        <div class="switch-glow" aria-hidden="true" data-switch-glow></div>
+        <div class="shell">
+          <div class="chapter-text">
+            <h3>{{ narx.switch.heading }}</h3>
+            <p>{{ narx.switch.text }}</p>
+            <p data-switch-task>{{ narx.switch.task }}</p>
           </div>
-          <p class="readout" role="status" data-magnet-status></p>
+          <div class="switch-stage" data-switch-stage>
+            {{ network(wide, narx.switch) }}
+            {{ network(upright, narx.switch) }}
+            <button class="push" type="button" data-switch-button hidden>{{ narx.switch.button }}</button>
+          </div>
+          <div class="switch-foot" data-switch-foot hidden>
+            <p class="readout" role="status" data-switch-status></p>
+            <p class="links">
+              <button class="button" type="button" data-switch-back hidden>{{ narx.switch.back }}</button>
+              <button class="button button-quiet" type="button" aria-pressed="false" data-switch-symbols>{{ narx.switch.symbols }}</button>
+            </p>
+            <p class="switch-equation">{{ "a^{1}(t) = poslin( IW^{1,1}(0) p(t) + IW^{1,1}(1) p(t−1) + LW^{1,2}(1) a^{2}(t−1) + b^{1} )"|raised }}<br>{{ "a^{2}(t) = LW^{2,1} a^{1}(t)"|raised }}</p>
+          </div>
         </div>
       </div>
 
-      <div class="shell chapter inside">
+      <div class="shell uses">
+        <h3>{{ narx.switch.uses_heading }}</h3>
+        <dl>
+          {% for use in narx.switch.uses %}
+          <div><dt>{{ use.name }}</dt><dd>{{ use.text }}</dd></div>
+          {% endfor %}
+        </dl>
+      </div>
+
+      <div class="shell chapter inside" data-inside>
         <div class="chapter-text">
           <h3>{{ narx.inside.heading }}</h3>
           <p>{{ narx.inside.text }}</p>

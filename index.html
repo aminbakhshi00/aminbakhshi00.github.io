@@ -146,7 +146,7 @@
         <header class="cover cover-narx" id="narx" data-cover>
           <p class="cover-name">ReLU NARX networks</p>
           <h2 class="lockup"><span class="lockup-line" style="--stretch: 75%; --em: 5.18">A network that</span> <span class="lockup-line" style="--stretch: 125%; --em: 7.86">listens to itself</span></h2>
-          <p class="cover-text">A NARX network predicts what happens next from two things: what you do now, and its own last few answers.</p>
+          <p class="cover-text">A NARX network predicts what happens next from two things: what you do, and its own last few answers.</p>
           <div class="loop" data-loop>
             <canvas aria-hidden="true" data-loop-line></canvas>
             <p class="loop-label" data-loop-label="signal">what you do</p>
@@ -158,47 +158,237 @@
     </div>
 
     <section class="world world-narx" aria-label="ReLU NARX networks">
-      <div class="shell chapter magnet" data-magnet data-source="assets/data/magnet.json">
-        <div class="chapter-text">
-          <h3>It can stand in for a machine.</h3>
-          <p>This one, with 85 weights, has learned how a magnet floats above a coil. Three things you can do with it:</p>
-          <ul class="modes">
-            <li class="mode" data-mode-item="forecast">
-              <h4><button type="button" aria-pressed="true" data-mode="forecast">Forecast</button></h4>
-              <div class="mode-body">
-                <p>Move the magnet. The network follows and looks ahead, from its own answers alone.</p>
-                <p class="mode-uses">Energy demand, river flow, engines</p>
-              </div>
-            </li>
-            <li class="mode" data-mode-item="control">
-              <h4><button type="button" aria-pressed="false" data-mode="control">Control</button></h4>
-              <div class="mode-body">
-                <p>Move the target. The network tries 169 plans and picks the best, ten times a second.</p>
-                <p class="mode-uses">Robots, aircraft, chemical plants</p>
-              </div>
-            </li>
-            <li class="mode" data-mode-item="faults">
-              <h4><button type="button" aria-pressed="false" data-mode="faults">Catch faults</button></h4>
-              <div class="mode-body">
-                <p>Add a weight. The magnet drops, the network says it should not, and the gap is the alarm.</p>
-                <p class="mode-uses">Turbines, pumps, sensors</p>
-              </div>
-            </li>
-          </ul>
-        </div>
-        <div class="magnet-stage" data-magnet-stage hidden>
-          <canvas aria-hidden="true" data-magnet-canvas></canvas>
-          <p class="magnet-legend" aria-hidden="true"><span class="key-real">the magnet</span><span class="key-net">the network</span></p>
-          <div class="magnet-controls">
-            <label for="magnet-level" data-magnet-label>Current</label>
-            <input id="magnet-level" type="range" min="0" max="100" value="50" data-magnet-slider>
-            <button class="button" type="button" data-magnet-action>Cut the loop</button>
+      <div class="chapter switch" data-switch>
+        <div class="switch-glow" aria-hidden="true" data-switch-glow></div>
+        <div class="shell">
+          <div class="chapter-text">
+            <h3>One you can read.</h3>
+            <p>This NARX network is a light switch. Three ReLU neurons, no training.</p>
+            <p data-switch-task>Press the button. Then touch any part to take it out, and see what it was for.</p>
           </div>
-          <p class="readout" role="status" data-magnet-status></p>
+          <div class="switch-stage" data-switch-stage>
+            <svg class="net net-wide" viewBox="0 0 1200 580" role="group" aria-label="The network, from the button to the light" data-net>
+  <path class="net-main" d="M96 130H240"/>
+  <g class="net-push" transform="translate(96 130)"><circle r="79"/><text y="6">Press</text></g>
+  <path class="net-main net-step" d="M320 189V231"/>
+  <path class="net-main" d="M1074 275H1168"/>
+  <path class="net-arrow" d="M262 130L234 110V150Z"/>
+  <path class="net-arrow" d="M1192 275L1164 255V295Z"/>
+  <g class="net-part net-loop" data-part="loop" aria-label="Take out the feedback loop">
+    <path class="net-reach" d="M980 369V500Q980 545 935 545H225Q180 545 180 500V485Q180 440 225 440H240"/>
+    <path class="net-main" d="M980 369V500Q980 545 935 545H225Q180 545 180 500V485Q180 440 225 440H240"/>
+    <path class="net-arrow" d="M262 440L234 420V460Z"/>
+    <path class="net-pulse" pathLength="100" d="M980 369V500Q980 545 935 545H225Q180 545 180 500V485Q180 440 225 440H240" data-loop-pulse/>
+    <text class="net-word net-side" x="640" y="532">its own last answer</text>
+  </g>
+  <g class="net-line" data-line="now-press" data-from="now" data-to="press">
+  <path class="net-wire" d="M379 122C478.5 122 478.5 82 578 82"/><path class="net-pulse" pathLength="100" d="M379 122C478.5 122 478.5 82 578 82"/>
+  <g transform="translate(466.5 106.8)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">+1</text></g>
+</g>
+  <g class="net-line" data-line="now-both" data-from="now" data-to="both">
+  <path class="net-wire" d="M379 142C479.5 142 479.5 252 580 252"/><path class="net-pulse" pathLength="100" d="M379 142C479.5 142 479.5 252 580 252"/>
+  <g transform="translate(447.7 165.8)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">+1</text></g>
+</g>
+  <g class="net-line is-minus" data-line="before-press" data-from="before" data-to="press">
+  <path class="net-wire" d="M379 278C479.5 278 479.5 106 580 106"/><path class="net-pulse" pathLength="100" d="M379 278C479.5 278 479.5 106 580 106"/>
+  <g transform="translate(447.7 240.8)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">−1</text></g>
+</g>
+  <g class="net-line is-minus" data-line="before-both" data-from="before" data-to="both">
+  <path class="net-wire" d="M379 298C478.5 298 478.5 274 578 274"/><path class="net-pulse" pathLength="100" d="M379 298C478.5 298 478.5 274 578 274"/>
+  <g transform="translate(466.5 288.9)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">−1</text></g>
+</g>
+  <g class="net-line" data-line="last-both" data-from="last" data-to="both">
+  <path class="net-wire" d="M379 428C481.5 428 481.5 298 584 298"/><path class="net-pulse" pathLength="100" d="M379 428C481.5 428 481.5 298 584 298"/>
+  <g transform="translate(481.5 363.0)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">+1</text></g>
+</g>
+  <g class="net-line" data-line="last-was" data-from="last" data-to="was">
+  <path class="net-wire" d="M379 446C478.5 446 478.5 446 578 446"/><path class="net-pulse" pathLength="100" d="M379 446C478.5 446 478.5 446 578 446"/>
+  <g transform="translate(478.5 446.0)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">+1</text></g>
+</g>
+  <g class="net-line" data-line="press-lamp" data-from="press" data-to="lamp">
+  <path class="net-wire" d="M702 90C799 90 799 232 896 232"/><path class="net-pulse" pathLength="100" d="M702 90C799 90 799 232 896 232"/>
+  <g transform="translate(791.7 150.4)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">+1</text></g>
+</g>
+  <g class="net-line is-minus" data-line="both-lamp" data-from="both" data-to="lamp">
+  <path class="net-wire" d="M702 270C794 270 794 275 886 275"/><path class="net-pulse" pathLength="100" d="M702 270C794 270 794 275 886 275"/>
+  <g transform="translate(794.0 272.5)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">−2</text></g>
+</g>
+  <g class="net-line" data-line="was-lamp" data-from="was" data-to="lamp">
+  <path class="net-wire" d="M702 440C799 440 799 318 896 318"/><path class="net-pulse" pathLength="100" d="M702 440C799 440 799 318 896 318"/>
+  <g transform="translate(791.7 388.1)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">+1</text></g>
+</g>
+  <g class="net-part net-cell" data-value="now" transform="translate(320 130)">
+  <rect class="net-shape" x="-59.0" y="-59.0" width="118" height="118" rx="25.96"/>
+  <text class="net-word" y="-20.060000000000002">now</text>
+  <text class="net-symbol" y="-20.060000000000002">p(t)</text>
+  <text class="net-number" y="35.4" data-number>0</text>
+</g>
+  <g class="net-part net-cell" data-value="before" data-part="delay" aria-label="Take out the input delay" transform="translate(320 290)">
+  <rect class="net-shape" x="-59.0" y="-59.0" width="118" height="118" rx="25.96"/>
+  <text class="net-word" y="-20.060000000000002">before</text>
+  <text class="net-symbol" y="-20.060000000000002">p(t−1)</text>
+  <text class="net-number" y="35.4" data-number>0</text>
+</g>
+  <g class="net-part net-cell" data-value="last" transform="translate(320 440)">
+  <rect class="net-shape" x="-59.0" y="-59.0" width="118" height="118" rx="25.96"/>
+  <text class="net-word" y="-20.060000000000002">last</text>
+  <text class="net-symbol" y="-20.060000000000002">a<tspan font-size="68%" dy="-0.62em">2</tspan><tspan dy="0.42em">(t−1)</tspan></text>
+  <text class="net-number" y="35.4" data-number>0</text>
+</g>
+  <g class="net-part net-neuron" data-value="press" data-part="press" aria-label="Take out the neuron that sees a new press" transform="translate(640 90)">
+  <circle class="net-shape" r="62"/>
+  <text class="net-word" y="-11.16">new press</text>
+  <text class="net-symbol" y="-11.16">a<tspan font-size="68%" dy="-0.62em">1</tspan><tspan dy="0.42em">&#8203;</tspan><tspan font-size="68%" dy="0.32em">1</tspan><tspan dy="-0.22em">(t)</tspan></text>
+  <text class="net-number" y="32.24" data-number>0</text>
+</g>
+  <g class="net-part net-neuron" data-value="both" data-part="both" aria-label="Take out the neuron that sees a press while the light is on" transform="translate(640 270)">
+  <circle class="net-shape" r="62"/>
+  <text class="net-word" y="-11.16">both</text>
+  <text class="net-symbol" y="-11.16">a<tspan font-size="68%" dy="-0.62em">1</tspan><tspan dy="0.42em">&#8203;</tspan><tspan font-size="68%" dy="0.32em">2</tspan><tspan dy="-0.22em">(t)</tspan></text>
+  <text class="net-number" y="32.24" data-number>0</text>
+  <g class="net-bias" transform="translate(45.88 45.88)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">−1</text></g>
+</g>
+  <g class="net-part net-neuron" data-value="was" data-part="was" aria-label="Take out the neuron that sees the light was on" transform="translate(640 440)">
+  <circle class="net-shape" r="62"/>
+  <text class="net-word" y="-11.16">was on</text>
+  <text class="net-symbol" y="-11.16">a<tspan font-size="68%" dy="-0.62em">1</tspan><tspan dy="0.42em">&#8203;</tspan><tspan font-size="68%" dy="0.32em">3</tspan><tspan dy="-0.22em">(t)</tspan></text>
+  <text class="net-number" y="32.24" data-number>0</text>
+</g>
+  <g class="net-lamp" data-value="lamp" transform="translate(980 275)">
+    <circle class="net-shape" r="94"/>
+    <text class="net-word" y="-37.6">light</text>
+    <text class="net-symbol" y="-37.6">a<tspan font-size="68%" dy="-0.62em">2</tspan><tspan dy="0.42em">(t)</tspan></text>
+    <text class="net-number" y="41.36" data-number>0</text>
+  </g>
+  <text class="net-symbol net-caption" x="320" y="60">TDL</text>
+  <text class="net-symbol net-caption" x="320" y="525">TDL</text>
+  <text class="net-symbol net-caption" x="476" y="60">IW<tspan font-size="68%" dy="-0.62em">1,1</tspan><tspan dy="0.42em">&#8203;</tspan></text>
+  <text class="net-symbol net-caption" x="476" y="498">LW<tspan font-size="68%" dy="-0.62em">1,2</tspan><tspan dy="0.42em">&#8203;</tspan></text>
+  <text class="net-symbol net-caption" x="722" y="332">b<tspan font-size="68%" dy="-0.62em">1</tspan><tspan dy="0.42em">&#8203;</tspan></text>
+  <text class="net-symbol net-caption" x="800" y="60">LW<tspan font-size="68%" dy="-0.62em">2,1</tspan><tspan dy="0.42em">&#8203;</tspan></text>
+</svg>
+            <svg class="net net-upright" viewBox="0 0 390 690" role="group" aria-label="The network, from the button to the light" data-net>
+  <path class="net-main" d="M70 60V150"/>
+  <g class="net-push" transform="translate(70 60)"><circle r="50"/><text y="6">Press</text></g>
+  <path class="net-main net-step" d="M114 212H144"/>
+  <path class="net-main" d="M132 600H26"/>
+  <path class="net-arrow" d="M70 169L55 147H85Z"/>
+  <path class="net-arrow" d="M6 600L28 585V615Z"/>
+  <g class="net-part net-loop" data-part="loop" aria-label="Take out the feedback loop">
+    <path class="net-reach" d="M268 600H336Q376 600 376 560V150Q376 112 347 112Q318 112 318 141V150"/>
+    <path class="net-main" d="M268 600H336Q376 600 376 560V150Q376 112 347 112Q318 112 318 141V150"/>
+    <path class="net-arrow" d="M318 169L303 147H333Z"/>
+    <path class="net-pulse" pathLength="100" d="M268 600H336Q376 600 376 560V150Q376 112 347 112Q318 112 318 141V150" data-loop-pulse/>
+    <text class="net-word net-side" x="262" y="98">its own last answer</text>
+  </g>
+  <g class="net-line" data-line="now-press" data-from="now" data-to="press">
+  <path class="net-wire" d="M62 256C62 299.5 62 299.5 62 343"/><path class="net-pulse" pathLength="100" d="M62 256C62 299.5 62 299.5 62 343"/>
+  <g transform="translate(62.0 299.5)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">+1</text></g>
+</g>
+  <g class="net-line" data-line="now-both" data-from="now" data-to="both">
+  <path class="net-wire" d="M84 256C84 302 176 302 176 348"/><path class="net-pulse" pathLength="100" d="M84 256C84 302 176 302 176 348"/>
+  <g transform="translate(99.4 284.2)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">+1</text></g>
+</g>
+  <g class="net-line is-minus" data-line="before-press" data-from="before" data-to="press">
+  <path class="net-wire" d="M172 256C172 302 86 302 86 348"/><path class="net-pulse" pathLength="100" d="M172 256C172 302 86 302 86 348"/>
+  <g transform="translate(157.6 284.2)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">−1</text></g>
+</g>
+  <g class="net-line is-minus" data-line="before-both" data-from="before" data-to="both">
+  <path class="net-wire" d="M192 256C192 299.5 194 299.5 194 343"/><path class="net-pulse" pathLength="100" d="M192 256C192 299.5 194 299.5 194 343"/>
+  <g transform="translate(193.1 302.8)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">−1</text></g>
+</g>
+  <g class="net-line" data-line="last-both" data-from="last" data-to="both">
+  <path class="net-wire" d="M304 256C304 302.5 214 302.5 214 349"/><path class="net-pulse" pathLength="100" d="M304 256C304 302.5 214 302.5 214 349"/>
+  <g transform="translate(269.7 296.9)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">+1</text></g>
+</g>
+  <g class="net-line" data-line="last-was" data-from="last" data-to="was">
+  <path class="net-wire" d="M322 256C322 299.5 322 299.5 322 343"/><path class="net-pulse" pathLength="100" d="M322 256C322 299.5 322 299.5 322 343"/>
+  <g transform="translate(322.0 299.5)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">+1</text></g>
+</g>
+  <g class="net-line" data-line="press-lamp" data-from="press" data-to="lamp">
+  <path class="net-wire" d="M70 437C70 493 158 493 158 549"/><path class="net-pulse" pathLength="100" d="M70 437C70 493 158 493 158 549"/>
+  <g transform="translate(103.5 486.2)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">+1</text></g>
+</g>
+  <g class="net-line is-minus" data-line="both-lamp" data-from="both" data-to="lamp">
+  <path class="net-wire" d="M194 437C194 484.5 200 484.5 200 532"/><path class="net-pulse" pathLength="100" d="M194 437C194 484.5 200 484.5 200 532"/>
+  <g transform="translate(197.4 488.1)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">−2</text></g>
+</g>
+  <g class="net-line" data-line="was-lamp" data-from="was" data-to="lamp">
+  <path class="net-wire" d="M318 437C318 493 242 493 242 549"/><path class="net-pulse" pathLength="100" d="M318 437C318 493 242 493 242 549"/>
+  <g transform="translate(289.0 486.2)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">+1</text></g>
+</g>
+  <g class="net-part net-cell" data-value="now" transform="translate(70 212)">
+  <rect class="net-shape" x="-44.0" y="-44.0" width="88" height="88" rx="19.36"/>
+  <text class="net-word" y="-14.96">now</text>
+  <text class="net-symbol" y="-14.96">p(t)</text>
+  <text class="net-number" y="26.4" data-number>0</text>
+</g>
+  <g class="net-part net-cell" data-value="before" data-part="delay" aria-label="Take out the input delay" transform="translate(188 212)">
+  <rect class="net-shape" x="-44.0" y="-44.0" width="88" height="88" rx="19.36"/>
+  <text class="net-word" y="-14.96">before</text>
+  <text class="net-symbol" y="-14.96">p(t−1)</text>
+  <text class="net-number" y="26.4" data-number>0</text>
+</g>
+  <g class="net-part net-cell" data-value="last" transform="translate(318 212)">
+  <rect class="net-shape" x="-44.0" y="-44.0" width="88" height="88" rx="19.36"/>
+  <text class="net-word" y="-14.96">last</text>
+  <text class="net-symbol" y="-14.96">a<tspan font-size="68%" dy="-0.62em">2</tspan><tspan dy="0.42em">(t−1)</tspan></text>
+  <text class="net-number" y="26.4" data-number>0</text>
+</g>
+  <g class="net-part net-neuron" data-value="press" data-part="press" aria-label="Take out the neuron that sees a new press" transform="translate(70 390)">
+  <circle class="net-shape" r="47"/>
+  <text class="net-word" y="-8.459999999999999">new press</text>
+  <text class="net-symbol" y="-8.459999999999999">a<tspan font-size="68%" dy="-0.62em">1</tspan><tspan dy="0.42em">&#8203;</tspan><tspan font-size="68%" dy="0.32em">1</tspan><tspan dy="-0.22em">(t)</tspan></text>
+  <text class="net-number" y="24.44" data-number>0</text>
+</g>
+  <g class="net-part net-neuron" data-value="both" data-part="both" aria-label="Take out the neuron that sees a press while the light is on" transform="translate(194 390)">
+  <circle class="net-shape" r="47"/>
+  <text class="net-word" y="-8.459999999999999">both</text>
+  <text class="net-symbol" y="-8.459999999999999">a<tspan font-size="68%" dy="-0.62em">1</tspan><tspan dy="0.42em">&#8203;</tspan><tspan font-size="68%" dy="0.32em">2</tspan><tspan dy="-0.22em">(t)</tspan></text>
+  <text class="net-number" y="24.44" data-number>0</text>
+  <g class="net-bias" transform="translate(34.78 34.78)"><rect class="net-tag" x="-19" y="-14" width="38" height="28" rx="14"/><text class="net-weight" y="6">−1</text></g>
+</g>
+  <g class="net-part net-neuron" data-value="was" data-part="was" aria-label="Take out the neuron that sees the light was on" transform="translate(318 390)">
+  <circle class="net-shape" r="47"/>
+  <text class="net-word" y="-8.459999999999999">was on</text>
+  <text class="net-symbol" y="-8.459999999999999">a<tspan font-size="68%" dy="-0.62em">1</tspan><tspan dy="0.42em">&#8203;</tspan><tspan font-size="68%" dy="0.32em">3</tspan><tspan dy="-0.22em">(t)</tspan></text>
+  <text class="net-number" y="24.44" data-number>0</text>
+</g>
+  <g class="net-lamp" data-value="lamp" transform="translate(200 600)">
+    <circle class="net-shape" r="68"/>
+    <text class="net-word" y="-27.200000000000003">light</text>
+    <text class="net-symbol" y="-27.200000000000003">a<tspan font-size="68%" dy="-0.62em">2</tspan><tspan dy="0.42em">(t)</tspan></text>
+    <text class="net-number" y="29.92" data-number>0</text>
+  </g>
+  <text class="net-symbol net-caption" x="129" y="160">TDL</text>
+  <text class="net-symbol net-caption" x="128" y="330">IW<tspan font-size="68%" dy="-0.62em">1,1</tspan><tspan dy="0.42em">&#8203;</tspan></text>
+  <text class="net-symbol net-caption" x="268" y="330">LW<tspan font-size="68%" dy="-0.62em">1,2</tspan><tspan dy="0.42em">&#8203;</tspan></text>
+  <text class="net-symbol net-caption" x="262" y="434">b<tspan font-size="68%" dy="-0.62em">1</tspan><tspan dy="0.42em">&#8203;</tspan></text>
+  <text class="net-symbol net-caption" x="194" y="474">LW<tspan font-size="68%" dy="-0.62em">2,1</tspan><tspan dy="0.42em">&#8203;</tspan></text>
+</svg>
+            <button class="push" type="button" data-switch-button hidden>Press</button>
+          </div>
+          <div class="switch-foot" data-switch-foot hidden>
+            <p class="readout" role="status" data-switch-status></p>
+            <p class="links">
+              <button class="button" type="button" data-switch-back hidden>Put it back</button>
+              <button class="button button-quiet" type="button" aria-pressed="false" data-switch-symbols>Show the symbols</button>
+            </p>
+            <p class="switch-equation">a<sup>1</sup>(t) = poslin( IW<sup>1,1</sup>(0) p(t) + IW<sup>1,1</sup>(1) p(t−1) + LW<sup>1,2</sup>(1) a<sup>2</sup>(t−1) + b<sup>1</sup> )<br>a<sup>2</sup>(t) = LW<sup>2,1</sup> a<sup>1</sup>(t)</p>
+          </div>
         </div>
       </div>
 
-      <div class="shell chapter inside">
+      <div class="shell uses">
+        <h3>Larger ones learn real machines.</h3>
+        <dl>
+          <div><dt>Forecast</dt><dd>Energy demand, river flow, engines</dd></div>
+          <div><dt>Control</dt><dd>Robots, aircraft, chemical plants</dd></div>
+          <div><dt>Catch faults</dt><dd>Turbines, pumps, sensors</dd></div>
+        </dl>
+      </div>
+
+      <div class="shell chapter inside" data-inside>
         <div class="chapter-text">
           <h3>We open it up.</h3>
           <p>Most networks are black boxes. A ReLU neuron is either on or off, so ours can be taken apart and explained.</p>
@@ -274,7 +464,7 @@
           </figure>
         </div>
         <p class="checked">Checked on all 2,097,152 tunes it can be given: no mistakes.</p>
-        <p class="small">So far this works for tasks we can state exactly. The networks here were made for this page, the written one by Claude. Those in our paper face longer tests. <a href="publications.html#papers-in-progress">Papers in progress</a></p>
+        <p class="small">So far this works for tasks we can state exactly. The networks here were made for this page. The light switch and the written one are by Claude. Those in our paper face longer tests. <a href="publications.html#papers-in-progress">Papers in progress</a></p>
       </div>
     </section>
 

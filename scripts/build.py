@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import re
 from datetime import date
@@ -119,6 +121,24 @@ def _away(url: str) -> Markup:
     return Markup(' target="_blank" rel="noopener noreferrer"' if outside else "")
 
 
+def _asset(path: str) -> str:
+    """The address of a style or script, with a code that changes when the file does.
+
+    Browsers keep files for ten minutes on GitHub Pages. Without the code, a
+    returning visitor gets a new page with old styles and scripts.
+    """
+
+    return f"{path}?v={hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:10]}"
+
+
+def _import_map() -> Markup:
+    """The same for scripts that load each other: an import map with every module."""
+
+    modules = sorted((ROOT / "assets" / "js").glob("*.js"))
+    paths = [module.relative_to(ROOT).as_posix() for module in modules]
+    return Markup(json.dumps({"imports": {f"./{path}": f"./{_asset(path)}" for path in paths}}))
+
+
 def _environment() -> Environment:
     environment = Environment(
         loader=FileSystemLoader(TEMPLATE_DIR),
@@ -129,6 +149,7 @@ def _environment() -> Environment:
         keep_trailing_newline=True,
     )
     environment.filters.update(bold=_bold, away=_away, raised=_raised)
+    environment.globals.update(asset=_asset, import_map=_import_map)
     return environment
 
 

@@ -259,7 +259,7 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="assets/js/vendor/gsap.min.js" defer onerror="giveUp()"></script>
-  <script src="assets/js/vendor/ScrollTrigger.min.js" defer onerror="giveUp()"></script>
-  <script src="assets/js/home.js" type="module" onerror="giveUp()"></script>
+  <script src="{{ asset('assets/js/vendor/gsap.min.js') }}" defer onerror="giveUp()"></script>
+  <script src="{{ asset('assets/js/vendor/ScrollTrigger.min.js') }}" defer onerror="giveUp()"></script>
+  <script src="{{ asset('assets/js/home.js') }}" type="module" onerror="giveUp()"></script>
 {% endblock %}

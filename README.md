@@ -83,6 +83,11 @@ a sanitized PDF first if one is ever wanted.
 
 No CDN requests, no trackers, no build step on the server.
 
+The build adds a code to the address of every style and script (`styles.css?v=…`),
+made from the file's contents. Browsers keep files for ten minutes on GitHub Pages;
+the code stops them from showing a new page with old files. Run `make build` after
+changing anything in `assets/css/` or `assets/js/`.
+
 ### Interactive parts
 
 | Where | What it does | File |
@@ -148,7 +153,7 @@ make portrait    # regenerate the portrait from content/portrait-source.png
 make previews    # browser captures of every page into previews/
 ```
 
-`make test` runs 101 checks. They cover content and links, accessibility in both
+`make test` runs 103 checks. They cover content and links, accessibility in both
 themes and while the page is moving, layout from 320 to 1920 pixels wide, print,
 reduced motion, and missing scripts. They also check that the simulation returns
 to the exact numbers it started from and that the networks do what the page says.

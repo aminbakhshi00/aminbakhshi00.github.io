@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -500,13 +501,27 @@ def test_title_lines_are_equally_wide(
         assert abs(first - second) < 0.02 * first, widths
 
 
+@pytest.mark.parametrize("name", ("index.html", "research.html"))
+def test_styles_and_scripts_are_never_stale(page: Page, site_url: str, name: str) -> None:
+    """Every address changes with its file, so a browser cannot mix an old and a new version."""
+
+    seen = {}
+    page.on("request", lambda request: seen.setdefault(urlparse(request.url).path[1:], request.url))
+    page.goto(f"{site_url}/{name}", wait_until="networkidle")
+    files = {path for path in seen if path.endswith((".css", ".js"))}
+    assert {"assets/css/styles.css", "assets/js/main.js", "assets/js/field.js"} <= files
+    for path in files:
+        code = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:10]
+        assert urlparse(seen[path]).query == f"v={code}", path
+
+
 def test_scrolling_opens_the_first_door(page: Page, site_url: str) -> None:
     # Scripts arrive late on a real connection; the sequence must still work.
     def deliver_late(route: Route) -> None:
         time.sleep(0.5)
         route.continue_()
 
-    page.route("**/assets/js/home.js", deliver_late)
+    page.route("**/assets/js/home.js*", deliver_late)
     _open_home(page, site_url)
     door = page.locator("[data-door='narx']")
     cover = page.locator("#narx")
@@ -889,7 +904,7 @@ def test_reduced_motion_keeps_everything_still(page: Page, site_url: str) -> Non
 def test_home_page_recovers_when_a_script_is_missing(
     page: Page, site_url: str, blocked: str
 ) -> None:
-    page.route(f"**/{blocked}", lambda route: route.abort())
+    page.route(f"**/{blocked}*", lambda route: route.abort())
     page.goto(f"{site_url}/index.html")
     expect(page.locator("html")).not_to_have_class(re.compile(r"\bsim\b"), timeout=8_000)
     for selector in ("#narx h2", "[data-undo-step='exact'] h3", "#layers .closing-text"):

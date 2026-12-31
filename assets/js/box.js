@@ -509,7 +509,7 @@ async function measureWaits(figure, networks) {
 }
 
 export async function startBoxes(world) {
-  const response = await fetch("assets/data/tune.json");
+  const response = await fetch("assets/data/tune.json", { cache: "no-cache" });
   if (!response.ok) throw new Error("The networks could not be loaded");
   const data = await response.json();
   const networks = Object.fromEntries(Object.entries(data).map(([id, spec]) => [id, new Narx(spec)]));

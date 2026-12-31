@@ -33,7 +33,7 @@ def main() -> None:
     server = Server()
     server.watch(str(ROOT / "templates" / "*.j2"), build_site)
     server.watch(str(ROOT / "content" / "*.yaml"), build_site)
-    server.watch(str(ROOT / "assets" / "**" / "*"))
+    server.watch(str(ROOT / "assets" / "**" / "*"), build_site)
     server.watch(str(ROOT / "*.html"))
 
     preview_url = f"http://{args.host}:{args.port}"

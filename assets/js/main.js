@@ -55,42 +55,29 @@
     setMenu(false);
   });
 
-  /* Masthead ------------------------------------------------------------- */
-
-  const markScroll = () => header?.classList.toggle("is-scrolled", window.scrollY > 8);
-  markScroll();
-  window.addEventListener("scroll", markScroll, { passive: true });
-
-  /* Reveals -------------------------------------------------------------- */
-
-  const revealable =
-    ".band .section-title, .band .prose > p, .band-tint .interest-list li, .news-list li, " +
-    ".area, .project, .publication, .entry, .skill-group, .next-page";
-
-  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const arriving = entries.filter((entry) => entry.isIntersecting);
-        arriving.forEach(({ target }, index) => {
-          observer.unobserve(target);
-          target.style.setProperty("--wait", `${index * 70}ms`);
-          target.classList.add("is-shown");
-          target.addEventListener(
-            "transitionend",
-            () => target.classList.remove("reveal", "is-shown"),
-            { once: true },
-          );
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px" },
-    );
-    for (const element of document.querySelectorAll(revealable)) {
-      // Anything already on screen stays put, so nothing flashes on load.
-      if (element.getBoundingClientRect().top < window.innerHeight) continue;
-      element.classList.add("reveal");
-      observer.observe(element);
-    }
+  /* On the home page the name joins the header once the large one is gone. */
+  const brand = document.querySelector("[data-brand]");
+  const title = document.querySelector(".hello-name");
+  if (brand && title) {
+    const watch = () => {
+      const { bottom } = title.getBoundingClientRect();
+      brand.classList.toggle("is-shown", bottom < 40 || scrollY > 0.4 * innerHeight);
+    };
+    watch();
+    window.addEventListener("scroll", watch, { passive: true });
   }
+
+  /* Titles ---------------------------------------------------------------- */
+
+  /* Measure each line of a stretched title, so that all of them end flush. */
+  const measure = () => {
+    for (const line of document.querySelectorAll(".lockup-line")) {
+      const size = parseFloat(getComputedStyle(line).fontSize);
+      const em = line.offsetWidth / size;
+      if (em > 1) line.style.setProperty("--em", (em + 0.04).toFixed(3));
+    }
+  };
+  document.fonts?.load('820 40px "Mona Sans"').then(measure).catch(() => {});
 
   /* Footer --------------------------------------------------------------- */
 

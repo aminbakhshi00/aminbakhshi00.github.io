@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="plain">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block document_title %}{{ page.title }} · {{ site.name }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
   <meta name="author" content="{{ site.name }}">
-  <meta name="theme-color" content="#f7f9fc" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0c1421" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0f13" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="{% if page.id == 'about' %}profile{% else %}article{% endif %}">
   <meta property="og:site_name" content="{{ site.name }}">
   <meta property="og:title" content="{{ self.document_title() }}">
@@ -20,12 +20,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="{{ site.url }}{{ page.output if page.output != 'index.html' else '' }}">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/styles.css">
   <script>
     // Applied before first paint so the chosen theme never flashes.
     (() => {
-      document.documentElement.classList.add("js");
+      document.documentElement.classList.replace("plain", "js");
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
         document.documentElement.classList.add("calm");
       }
@@ -47,15 +47,9 @@
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="masthead" data-header>
-    <div class="shell masthead-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-mark" aria-hidden="true">{{ site.initials }}</span>
-        <span class="brand-text">
-          <span class="brand-name">{{ site.name }}</span>
-          <span class="brand-role">{{ site.department }} · {{ site.affiliation }}</span>
-        </span>
-      </a>
+      <a class="brand" href="index.html"{% if page.id == 'about' %} data-brand{% endif %}>{{ site.name }}</a>
 
+      <div class="dock">
       <nav class="site-nav" aria-label="Primary" data-navigation>
         {% for item in pages %}
         <a href="{{ item.output }}"{% if item.id == page.id %} aria-current="page"{% endif %}>{{ item.nav }}</a>
@@ -78,7 +72,7 @@
           </svg>
         </button>
       </div>
-    </div>
+      </div>
   </header>
 
   <main id="main">
@@ -86,33 +80,14 @@
   </main>
 
   <footer class="site-footer">
-    <div class="shell footer-inner">
-      <div class="footer-contact">
-        <h2>Get in touch</h2>
-        <p class="footer-name">{{ site.name }}</p>
-        <p>{{ site.role }}, {{ site.department }}<br>{{ site.affiliation }} · {{ site.location }}</p>
-        <a class="footer-email" href="mailto:{{ site.email }}">{{ site.email }}</a>
-      </div>
-      <nav class="footer-links" aria-label="Profiles">
-        <h2>Elsewhere</h2>
-        <ul>
-          {% for link in links if not link.url.startswith('mailto:') %}
-          <li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }}</a></li>
-          {% endfor %}
-        </ul>
-      </nav>
-      <nav class="footer-links" aria-label="Pages">
-        <h2>Pages</h2>
-        <ul>
-          {% for item in pages %}
-          <li><a href="{{ item.output }}">{{ item.nav }}</a></li>
-          {% endfor %}
-        </ul>
-      </nav>
-    </div>
-    <div class="shell footer-baseline">
-      <p>© <span data-current-year>{{ build_year }}</span> {{ site.name }}</p>
-      <p>Static site, no trackers.</p>
+    <div class="shell">
+      <a class="footer-email" href="mailto:{{ site.email }}">{{ site.email }}</a>
+      <ul class="footer-links">
+        {% for link in links if not link.url.startswith('mailto:') %}
+        <li><a href="{{ link.url }}"{{ link.url|away }}>{{ link.label }}</a></li>
+        {% endfor %}
+      </ul>
+      <p class="footer-note">© <span data-current-year>{{ build_year }}</span> {{ site.name }} · {{ site.affiliation }}, {{ site.location }}</p>
     </div>
   </footer>
 

@@ -1,0 +1,4 @@
+{# A title set like a poster: every line is stretched to the same width. #}
+{% macro lockup(lines) -%}
+{% for line in lines %}<span class="lockup-line" style="--stretch: {{ line.stretch }}%; --em: {{ line.em }}">{{ line.text }}</span>{{ " " if not loop.last }}{% endfor %}
+{%- endmacro %}

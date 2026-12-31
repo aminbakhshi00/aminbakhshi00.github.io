@@ -7,20 +7,18 @@ rendered from Jinja templates into plain HTML, CSS, and vanilla JavaScript.
 
 ## Pages
 
-| Page              | File                | What it holds                                            |
-| ----------------- | ------------------- | -------------------------------------------------------- |
-| About (home)      | `index.html`        | Portrait, position, biography, research interests, recent news |
-| Research          | `research.html`     | Research areas, doctoral and thesis projects, code        |
-| Publications      | `publications.html` | Journal articles, conference papers, and talks with status |
-| CV                | `cv.html`           | Research projects, education, appointments, teaching, honors, skills |
-| Not found         | `404.html`          | Served by GitHub Pages for unknown paths                  |
+| Page         | File                | What it holds                                               |
+| ------------ | ------------------- | ----------------------------------------------------------- |
+| Work (home)  | `index.html`        | Name and portrait, then three works with working experiments |
+| Research     | `research.html`     | Every project, a network to train in the browser, code       |
+| Publications | `publications.html` | Journal articles, conference papers, and talks with status   |
+| CV           | `cv.html`           | Projects, education, appointments, teaching, honors, skills  |
+| Not found    | `404.html`          | Served by GitHub Pages for unknown paths                     |
 
-The home and research pages also carry working experiments; see
-[Interactive parts](#interactive-parts).
-
-The home page leads with the person: who I am, what I work on, and how to get
-in touch. Projects and publications have their own pages so the front page stays
-short.
+The home page is a portfolio of three works, always in this order: ReLU NARX
+networks (blue), bit-reversible simulation (orange), and CNN and LSTM models of
+composites (carbon). It uses few words on purpose; the details are on the
+research page. See [Interactive parts](#interactive-parts).
 
 ## Editing content
 
@@ -32,16 +30,20 @@ Nothing else needs to be touched for ordinary updates. Adding a nav page means
 adding an entry under `pages:` and a matching template named after its `output`
 value (for example `templates/research.html.j2`).
 
-Projects appear in the same order everywhere: ReLU NARX networks, reversible
-integration, composites. The CV lists the entries under `project_groups` that
-have a `paper`, and `**double stars**` in the biography set bold text.
+The home page texts are under `hello`, `narx`, `backward`, `layers`, `about`, and
+`news`. The CV lists the entries under `project_groups` that have a `paper`.
+
+A large title is a list of lines, each stretched to the same width. `stretch` is
+the letter width (75 to 125) and `em` is how wide the line then is, in units of
+its font size. The page measures it again after loading, so a rough value is
+enough.
 
 Publication status labels — published, accepted, under review, in preparation —
 are explicit on purpose. Update them as work progresses.
 
 ### Portrait
 
-`assets/images/portrait.jpg` (480×480, ~26 KB, displayed at 168 px) is generated
+`assets/images/portrait.jpg` (480×480, ~26 KB) is generated
 from `content/portrait-source.png` by `make portrait`. That script lifts the
 subject off the warm studio backdrop of the original, recomposes the crop with
 headroom, and sets it on a cool backdrop that matches the site palette. Replace
@@ -74,11 +76,8 @@ a sanitized PDF first if one is ever wanted.
 - **GSAP and ScrollTrigger** (3.15.1) for timing and scroll on the home page
   only. Both files are in `assets/js/vendor/`, about 46 KB compressed, under
   GSAP's [standard license](https://gsap.com/standard-license).
-- **Inter** for every piece of type on the site — headings, body, labels — set
-  apart by weight, size, tracking, and case rather than by mixing families. The
-  browser gets one self-hosted variable woff2 (48 KB, SIL OFL, weights 100–900);
-  the static TTFs beside it are used only by the social-card builder. Nothing is
-  fetched from Google Fonts.
+- **Mona Sans** for all type: one self-hosted variable font (SIL OFL) whose
+  letters change width as well as weight. The social card uses the same file.
 - **Playwright, pytest, Axe, Beautiful Soup, djLint, and livereload** for local
   preview and checks.
 
@@ -88,45 +87,41 @@ No CDN requests, no trackers, no build step on the server.
 
 | Where | What it does | File |
 | ----- | ------------ | ---- |
-| Home, top | A word drawn in dots, one per integer of a wave simulation. It runs forward, then backward, and returns to its exact starting state. | `assets/js/home.js` |
-| Home, "Can a network remember a tune?" | The copying problem as a melody. Two trained ReLU NARX networks play it back; moving the cue shows which one listens for it. | `assets/js/tune.js` |
-| Home, "How do you run a simulation backward?" | Scroll position is simulated time. Scrolling up steps the simulation back. | `assets/js/home.js` |
-| Research, area cards | One small drawing per area; it plays when the pointer enters the card. | `assets/js/research.js` |
-| Research, "Train one yourself" | The adding problem. The browser trains an eleven-weight ReLU NARX network with Levenberg–Marquardt and shows it learning. | `assets/js/adding.js` |
-| Research, topics | Filters areas and projects by tag. | `assets/js/research.js` |
+| Home, top | One line runs through three doors: it loops, goes out and back, and breaks. Scrolling opens the first door. | `opening.js` |
+| "It can stand in for a machine." | A network that has learned a floating magnet forecasts, controls, and catches faults. Its feedback loop can be cut. | `magnet.js` |
+| "We open it up." and "Or skip the training." | Two networks play a tune back after a silence, one trained and one with weights written by rule. Each opens to show how it keeps the tune. | `box.js`, `narx.js` |
+| "Simulations that run backward" | Scroll position is simulated time. A word turns into waves, and undoing the steps brings it back exactly. | `undo.js`, `field.js` |
+| "Composite damage, predicted fast" | A zoom from a wing to its fibers, and one fiber to pull until it breaks. | `layers.js`, `cell.js` |
+| Research, "Train one yourself." | The browser trains an eleven-weight ReLU NARX network with Levenberg–Marquardt on the adding problem. | `adding.js` |
 
-The two melody networks have 30 neurons, 13 feedback taps, and 4,540 weights
-each. They were trained for this page with `scripts/train_melody.py` (PyTorch
-and a GPU) and are stored in `assets/data/tune.json`; they are not networks from
-the paper. They were picked from several solved ones because they show the effect
-most clearly: the many-wait network loses the tune gradually beyond its training,
-where most of the others lose it at once. The browser runs them in closed loop on every change, so the notes,
-the counts, and the sentence below the rolls are results, and `make test` checks
-the sentences against the weights at every wait. The faint marks are each score
-minus its average over 24 other tunes. In the trainer every number is measured
-on the network just trained, and a start that stalls is replaced and counted.
+All of these are in `assets/js/`; `home.js` starts them and `kit.js` holds what
+they share. Numbers that depend on a run (notes right, numbers changed, states
+stored, stiffness left) are computed in the visitor's browser, not typed in.
 
-The simulation is in `assets/js/field.js`. It keeps two frames of 32-bit
-integers and applies the same update rule in both directions, so no history is
-stored. The counts on the page ("0 of 33,120 integers changed", the float and
-fixed-precision comparison, the memory figures) are computed in the visitor's
-browser, not typed in. The demo is an undamped wave and an illustration only; it
-is not the REMAT integrator.
+The networks were made for this page. They are not networks from the papers.
 
-To change the word, edit `field.word` in `content/profile.yaml`; the scroll text
-is under `story`, and the melody and trainer texts under `tune` and `adding`. A tag appears in the topic filter once two
-entries share it. Blue always means time running forward, and orange
-(`--rewind`) time running backward. With reduced motion switched on, nothing
-moves by itself.
+| File | Networks | Made by |
+| ---- | -------- | ------- |
+| `assets/data/tune.json` | `fixed` and `many`: trained, 30 neurons, 13 feedback taps, 4,540 weights | `scripts/train_melody.py` (PyTorch, GPU) |
+| `assets/data/tune.json` | `written`: 20 neurons, 1 feedback tap, 630 weights, no training | `scripts/write_melody.py`, which also checks all 2,097,152 tunes |
+| `assets/data/magnet.json` | 12 neurons, 3 feedback taps, 85 weights | `scripts/train_magnet.py` (PyTorch, GPU) |
+
+The wave is an illustration of exact reversal, not the REMAT integrator, and the
+breaking fiber is a simplified simulation, not the published networks.
+
+With reduced motion switched on, nothing moves by itself and the page is laid
+out flat. Without JavaScript, or if a script fails to load, the text stays and
+the empty drawings are removed.
 
 ### Colors
 
-The palette lives entirely in the `:root` and `[data-theme="dark"]` token blocks
-at the top of `assets/css/styles.css`: cool neutrals, a deep blue accent
-(`#2453a6`, `#83aaf0` in dark), and green/violet/teal status chips. Change a
-token and it propagates everywhere. Three files carry matching colors by hand —
-`assets/images/favicon.svg`, the social-card constants in `scripts/build.py`,
-and the `theme-color` meta tags in `templates/base.html.j2`.
+The tokens are at the top of `assets/css/styles.css`: blue `#2a2bff`, orange
+`#ff5a1f`, carbon `#17181c`, yellow `#ffd23f`, and near-black `#0e0f13`. Inside a
+work the tokens change, so everything in it follows. Links are marked with a
+patch of color behind the words, never with a line under them. The colors are
+repeated by hand in the drawings (`assets/js/`), `assets/images/favicon.svg`, the
+social-card constants in `scripts/build.py`, and the `theme-color` tags in
+`templates/base.html.j2`.
 
 ## Local environment
 
@@ -149,11 +144,10 @@ make portrait    # regenerate the portrait from content/portrait-source.png
 make previews    # browser captures of every page into previews/
 ```
 
-`make test` runs 76 checks, including an Axe accessibility audit of every page
-in both light and dark themes, a no-horizontal-overflow check at 320, 768, and
-1440 pixels wide, and checks that the simulation reverses to the exact integers
-it started from, that the networks behave as the page says, and that the scroll
-text stays readable on small screens.
+`make test` runs 99 checks. They cover content and links, accessibility in both
+themes and while the page is moving, layout from 320 to 1920 pixels wide, print,
+reduced motion, and missing scripts. They also check that the simulation returns
+to the exact numbers it started from and that the networks do what the page says.
 
 ## Publishing
 

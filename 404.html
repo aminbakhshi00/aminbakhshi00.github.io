@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="plain">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page not found · Mohammadamin Alibakhshi</title>
   <meta name="description" content="That page does not exist on aminbakhshi00.github.io.">
   <meta name="author" content="Mohammadamin Alibakhshi">
-  <meta name="theme-color" content="#f7f9fc" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0c1421" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0f13" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Mohammadamin Alibakhshi">
   <meta property="og:title" content="Page not found · Mohammadamin Alibakhshi">
@@ -20,12 +20,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://aminbakhshi00.github.io/404.html">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/styles.css">
   <script>
     // Applied before first paint so the chosen theme never flashes.
     (() => {
-      document.documentElement.classList.add("js");
+      document.documentElement.classList.replace("plain", "js");
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
         document.documentElement.classList.add("calm");
       }
@@ -46,17 +46,11 @@
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="masthead" data-header>
-    <div class="shell masthead-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-mark" aria-hidden="true">MA</span>
-        <span class="brand-text">
-          <span class="brand-name">Mohammadamin Alibakhshi</span>
-          <span class="brand-role">Electrical Engineering · Oklahoma State University</span>
-        </span>
-      </a>
+      <a class="brand" href="index.html">Mohammadamin Alibakhshi</a>
 
+      <div class="dock">
       <nav class="site-nav" aria-label="Primary" data-navigation>
-        <a href="index.html">About</a>
+        <a href="index.html">Work</a>
         <a href="research.html">Research</a>
         <a href="publications.html">Publications</a>
         <a href="cv.html">CV</a>
@@ -78,56 +72,27 @@
           </svg>
         </button>
       </div>
-    </div>
+      </div>
   </header>
 
   <main id="main">
-    <section class="page-head">
-      <div class="shell">
-        <p class="kicker">404</p>
-        <h1>Page not found</h1>
-        <p class="page-intro">The page you asked for is not here. It may have been renamed, or the link that brought you here may be out of date.</p>
-      </div>
-    </section>
-
-    <section class="band">
-      <div class="shell next-page">
-        <p>Try one of the main pages instead.</p>
-        <a class="button" href="index.html">Back to the homepage</a>
-      </div>
+    <section class="page-head shell">
+      <h1>Page not found</h1>
+      <p>The page you asked for is not here. It may have been renamed, or the link that brought you here may be out of date.</p>
+      <p class="links"><a class="button" href="index.html">Back to the homepage</a></p>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="shell footer-inner">
-      <div class="footer-contact">
-        <h2>Get in touch</h2>
-        <p class="footer-name">Mohammadamin Alibakhshi</p>
-        <p>PhD Student and Research Assistant, Electrical Engineering<br>Oklahoma State University · Stillwater, Oklahoma</p>
-        <a class="footer-email" href="mailto:malibak@okstate.edu">malibak@okstate.edu</a>
-      </div>
-      <nav class="footer-links" aria-label="Profiles">
-        <h2>Elsewhere</h2>
-        <ul>
-          <li><a href="https://scholar.google.com/citations?user=JdnRPt8AAAAJ&hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a></li>
-          <li><a href="https://github.com/aminbakhshi00" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/amin-bakhshi-696416140/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-          <li><a href="https://www.researchgate.net/profile/Mohammad-Amin-Ali-Bakhshi" target="_blank" rel="noopener noreferrer">ResearchGate</a></li>
-        </ul>
-      </nav>
-      <nav class="footer-links" aria-label="Pages">
-        <h2>Pages</h2>
-        <ul>
-          <li><a href="index.html">About</a></li>
-          <li><a href="research.html">Research</a></li>
-          <li><a href="publications.html">Publications</a></li>
-          <li><a href="cv.html">CV</a></li>
-        </ul>
-      </nav>
-    </div>
-    <div class="shell footer-baseline">
-      <p>© <span data-current-year>2026</span> Mohammadamin Alibakhshi</p>
-      <p>Static site, no trackers.</p>
+    <div class="shell">
+      <a class="footer-email" href="mailto:malibak@okstate.edu">malibak@okstate.edu</a>
+      <ul class="footer-links">
+        <li><a href="https://scholar.google.com/citations?user=JdnRPt8AAAAJ&hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a></li>
+        <li><a href="https://github.com/aminbakhshi00" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/amin-bakhshi-696416140/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href="https://www.researchgate.net/profile/Mohammad-Amin-Ali-Bakhshi" target="_blank" rel="noopener noreferrer">ResearchGate</a></li>
+      </ul>
+      <p class="footer-note">© <span data-current-year>2026</span> Mohammadamin Alibakhshi · Oklahoma State University, Stillwater, Oklahoma</p>
     </div>
   </footer>
 

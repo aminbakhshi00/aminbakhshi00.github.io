@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -99,26 +100,27 @@ def _document_urls(soup: BeautifulSoup) -> list[tuple[str, str]]:
 # Content -------------------------------------------------------------------
 
 
-def test_home_page_leads_with_the_person(soups: dict[str, BeautifulSoup]) -> None:
-    home = soups["index.html"]
-    main = home.find("main")
-    assert isinstance(main, Tag)
+def test_home_page_is_a_short_portfolio(soups: dict[str, BeautifulSoup]) -> None:
+    """The person first, then the three works in order, in few words."""
 
+    main = soups["index.html"].find("main")
+    assert isinstance(main, Tag)
     heading = main.find("h1")
     assert heading is not None
     assert heading.get_text(" ", strip=True) == PROFILE["site"]["name"]
 
-    # The opening section is biographical, not a project or publication list.
-    first_section = main.find("section")
-    assert isinstance(first_section, Tag)
-    intro = _text(BeautifulSoup(str(first_section), "html.parser"))
-    assert PROFILE["site"]["affiliation"].lower() in intro
-    assert PROFILE["site"]["role"].lower() in intro
+    hello = _text(BeautifulSoup(str(main.find("section")), "html.parser"))
+    assert PROFILE["site"]["affiliation"].lower() in hello
+    assert PROFILE["site"]["role"].lower() in hello
 
-    text = _text(home)
-    assert PROFILE["about"]["lead"].split(".")[0].lower().lstrip() in text
-    for interest in PROFILE["interests"]:
-        assert interest["title"].lower() in text
+    doors = [str(door["href"]) for door in main.select("[data-door]")]
+    assert doors == [f"#{door['id']}" for door in PROFILE["hello"]["doors"]]
+    ids = [str(tag["id"]) for tag in main.find_all(id=True)]
+    assert [f"#{name}" for name in ids if f"#{name}" in doors] == doors
+
+    text = _text(BeautifulSoup(str(main), "html.parser"))
+    assert PROFILE["about"]["lead"].lower() in text
+    assert len(text.split()) < 850
 
 
 def test_cv_content_is_present(soups: dict[str, BeautifulSoup]) -> None:
@@ -150,12 +152,8 @@ def test_publications_are_listed_with_status(soups: dict[str, BeautifulSoup]) ->
     assert {entry["status"] for entry in entries} == set(statuses)
 
 
-def test_research_page_covers_areas_and_projects(
-    soups: dict[str, BeautifulSoup],
-) -> None:
+def test_research_page_covers_every_project(soups: dict[str, BeautifulSoup]) -> None:
     text = _text(soups["research.html"])
-    for area in PROFILE["research_areas"]:
-        assert area["title"].lower() in text
     for group in PROFILE["project_groups"]:
         for project in group["projects"]:
             assert project["title"].lower() in text
@@ -167,8 +165,8 @@ def test_projects_are_ranked_the_same_everywhere(
     """ReLU NARX networks first, reversible integration second, composites third."""
 
     ranks = {
-        "index.html": ("relu narx networks", "bit-reversible", "cnn and lstm surrogate"),
-        "research.html": ("memory in relu narx", "reversible computational", "surrogate models for"),
+        "index.html": ("a network that listens", "simulations that run backward improving", "composite damage,"),
+        "research.html": ("relu narx networks on", "remat: bit-reversible", "surrogate models for"),
         "cv.html": ("relu narx networks on", "remat: bit-reversible", "surrogate models for"),
     }
     for name, phrases in ranks.items():
@@ -184,6 +182,22 @@ def test_projects_are_ranked_the_same_everywhere(
 
     for name in ALL_PAGES:
         assert "**" not in soups[name].get_text(), f"{name}: unrendered bold marks"
+
+
+def test_numbers_on_the_page_match_the_networks(soups: dict[str, BeautifulSoup]) -> None:
+    text = _text(soups["index.html"])
+    tune = json.loads((ROOT / "assets/data/tune.json").read_text(encoding="utf-8"))
+    magnet = json.loads((ROOT / "assets/data/magnet.json").read_text(encoding="utf-8"))
+    for network in ("many", "written"):
+        assert f"{len(tune[network]['weights']):,} weights" in text
+    assert f"with {len(magnet['weights'])} weights" in text
+    assert f"{8**7:,} tunes" in text
+
+
+def test_nothing_is_underlined() -> None:
+    css = (ROOT / "assets/css/styles.css").read_text(encoding="utf-8")
+    assert "underline" not in css
+    assert not re.search(r"border-(left|bottom|top)\s*:", css)
 
 
 # Structure -----------------------------------------------------------------
@@ -329,7 +343,7 @@ def _open_page_without_errors(page: Page, url: str) -> None:
 
 
 @pytest.mark.parametrize("name", ALL_PAGES)
-@pytest.mark.parametrize(("width", "height"), ((320, 568), (768, 1024), (1440, 900)))
+@pytest.mark.parametrize(("width", "height"), ((320, 568), (768, 1024), (1024, 768), (1440, 900)))
 def test_responsive_layout_has_no_horizontal_overflow(
     page: Page, site_url: str, name: str, width: int, height: int
 ) -> None:
@@ -352,28 +366,17 @@ def test_automated_accessibility_audit(
     assert results.violations_count == 0, results.response.get("violations", [])
 
 
-@pytest.mark.parametrize("name", NAV_PAGES)
-def test_reveals_leave_nothing_hidden(page: Page, site_url: str, name: str) -> None:
-    page.set_viewport_size({"width": 1440, "height": 900})
-    _open_page_without_errors(page, f"{site_url}/{name}")
-    height = page.evaluate("document.documentElement.scrollHeight")
-    for top in range(0, height + 900, 600):
-        page.evaluate("(top) => scrollTo({ top, behavior: 'instant' })", top)
-        page.wait_for_timeout(60)
-    expect(page.locator(".reveal")).to_have_count(0, timeout=5_000)
-
-
 def test_mobile_menu_and_theme_toggle(page: Page, site_url: str) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     _open_page_without_errors(page, f"{site_url}/index.html")
 
     navigation = page.locator("[data-navigation]")
     menu_button = page.locator("[data-menu-button]")
-    assert navigation.evaluate("element => getComputedStyle(element).visibility") == "hidden"
+    expect(navigation).to_be_hidden()
 
     menu_button.click()
     assert menu_button.get_attribute("aria-expanded") == "true"
-    assert navigation.evaluate("element => getComputedStyle(element).visibility") == "visible"
+    expect(navigation).to_be_visible()
     assert page.locator(":focus").inner_text() == PROFILE["pages"][0]["nav"]
 
     page.keyboard.press("Escape")
@@ -439,169 +442,385 @@ def test_wave_field_reverses_exactly(page: Page, site_url: str) -> None:
     assert result["float"] > 1000
 
 
-@pytest.mark.parametrize("webgl", (True, False))
-def test_home_field_returns_to_its_start(
-    page: Page, site_url: str, webgl: bool
+def _set_slider(page: Page, selector: str, value: int) -> None:
+    page.locator(selector).evaluate(
+        """(slider, value) => {
+          slider.value = value;
+          slider.dispatchEvent(new Event("input", { bubbles: true }));
+        }""",
+        value,
+    )
+
+
+def _scroll(page: Page, selector: str, part: float, wait: int = 1300) -> None:
+    """Scroll through a pinned part; `part` runs from 0 to 1."""
+
+    page.evaluate(
+        """([selector, part]) => {
+          const box = document.querySelector(selector).getBoundingClientRect();
+          const top = scrollY + box.top + part * Math.max(0, box.height - innerHeight);
+          scrollTo({ top, behavior: "instant" });
+        }""",
+        [selector, part],
+    )
+    page.wait_for_timeout(wait)
+
+
+def _open_home(page: Page, site_url: str, width: int = 1440, height: int = 900) -> None:
+    page.set_viewport_size({"width": width, "height": height})
+    _open_page_without_errors(page, f"{site_url}/index.html")
+    page.wait_for_function("window.works?.cell")
+
+
+@pytest.mark.parametrize("motion", ("reduce", "no-preference"))
+@pytest.mark.parametrize("width", (360, 820, 1440))
+def test_title_lines_are_equally_wide(
+    page: Page, site_url: str, width: int, motion: str
 ) -> None:
-    if not webgl:
-        page.add_init_script(
-            """
-            const real = HTMLCanvasElement.prototype.getContext;
-            HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
-              return type.startsWith("webgl") ? null : real.call(this, type, ...rest);
-            };
-            """
-        )
-    # Scripts arrive late on a real connection; the sequence must still play.
+    page.emulate_media(reduced_motion=motion)
+    page.add_init_script(
+        """window.moved = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) moved += entry.value;
+        }).observe({ type: "layout-shift", buffered: true });"""
+    )
+    _open_home(page, site_url, width)
+    page.wait_for_timeout(1500)
+    assert page.evaluate("moved") < 0.1  # the opening animation pushes nothing aside
+    widths = page.evaluate(
+        """() => [...document.querySelectorAll(".lockup")].map((title) =>
+          [...title.querySelectorAll(".lockup-line")].map((line) => {
+            const range = document.createRange();
+            range.selectNodeContents(line);
+            return range.getBoundingClientRect().width;
+          }))"""
+    )
+    assert len(widths) == 4
+    for first, second in widths:
+        assert abs(first - second) < 0.02 * first, widths
+
+
+def test_scrolling_opens_the_first_door(page: Page, site_url: str) -> None:
+    # Scripts arrive late on a real connection; the sequence must still work.
     def deliver_late(route: Route) -> None:
         time.sleep(0.5)
         route.continue_()
 
     page.route("**/assets/js/home.js", deliver_late)
-    page.set_viewport_size({"width": 1440, "height": 900})
-    _open_page_without_errors(page, f"{site_url}/index.html")
-    hero = page.locator("[data-hero]")
-    button = page.locator("[data-field-button]")
-    result = page.locator("[data-field-result]")
-    changed = re.compile(r"^0 of [\d,]+ integers changed$")
+    _open_home(page, site_url)
+    door = page.locator("[data-door='narx']")
+    cover = page.locator("#narx")
+    expect(cover).to_have_css("opacity", "0")
+    assert door.bounding_box()["width"] < 500
 
-    # The arrival sequence plays once, all the way out, and settles.
-    page.wait_for_function(
-        "Number(document.querySelector('[data-field-step]').textContent) >= 280",
-        timeout=10_000,
+    _scroll(page, "[data-opening]", 1)
+    assert page.evaluate("works.opening.state.open") == 1
+    assert door.bounding_box()["width"] == 1440
+    expect(cover).to_have_css("opacity", "1")
+    for label in page.locator("[data-loop-label]").all():
+        expect(label).to_be_in_viewport()
+
+    # And back again, then through the door by its link.
+    _scroll(page, "[data-opening]", 0)
+    expect(cover).to_have_css("opacity", "0")
+    page.wait_for_function("document.querySelector('[data-door]').offsetWidth < 600")
+    door.click(position={"x": 60, "y": 40})
+    page.wait_for_function("works.opening.state.open === 1", timeout=8_000)
+    expect(cover).to_have_css("opacity", "1")
+    assert page.url.endswith("#narx")
+
+
+@pytest.mark.parametrize(
+    ("width", "height"), ((375, 553), (844, 390), (1024, 768), (1366, 660), (1920, 1080))
+)
+def test_doors_keep_their_words_clear(
+    page: Page, site_url: str, width: int, height: int
+) -> None:
+    """The line drawn in each door stays below its text."""
+
+    page.emulate_media(reduced_motion="reduce")
+    _open_home(page, site_url, width, height)
+    page.wait_for_timeout(300)
+    touched = page.evaluate(
+        """() => {
+          const canvas = document.querySelector("[data-doors-line]");
+          const frame = canvas.getBoundingClientRect();
+          const ratio = canvas.width / frame.width;
+          const context = canvas.getContext("2d");
+          return [...document.querySelectorAll(".door-text > span")].filter((words) => {
+            const range = document.createRange();
+            range.selectNodeContents(words);
+            const box = range.getBoundingClientRect();
+            const { data } = context.getImageData(
+              (box.left - frame.left) * ratio, (box.top - frame.top) * ratio,
+              box.width * ratio, box.height * ratio,
+            );
+            return data.some((value, i) => i % 4 === 3 && value > 0);
+          }).map((words) => words.textContent);
+        }"""
     )
-    expect(result).to_have_text(changed, timeout=15_000)
-    expect(hero).to_have_attribute("data-time", "rest")
-
-    # A visitor's disturbance is undone as well.
-    box = page.locator("[data-field-slot]").bounding_box()
-    assert box is not None
-    page.mouse.move(box["x"] + 200, box["y"] + 40)
-    page.mouse.move(box["x"] + 700, box["y"] + 90, steps=12)
-    expect(hero).to_have_attribute("data-time", "forward")
-    expect(button).to_have_text("Reverse time")
-    button.click()
-    expect(hero).to_have_attribute("data-time", "backward")
-    # Moving on after the click does not cancel the reversal.
-    page.mouse.move(box["x"] + 600, box["y"] + 60, steps=6)
-    expect(hero).to_have_attribute("data-time", "backward")
-    expect(result).to_have_text(changed, timeout=15_000)
+    assert touched == []
 
 
-def test_scroll_story_runs_forward_then_back(page: Page, site_url: str) -> None:
-    page.set_viewport_size({"width": 1440, "height": 900})
-    _open_page_without_errors(page, f"{site_url}/index.html")
-    clock = page.locator("[data-story-clock]")
-    direction = page.locator("[data-story-direction]")
+def test_magnet_network_works_as_the_page_says(page: Page, site_url: str) -> None:
+    """Closed loop: it follows, it plans, it notices, and it needs its loop."""
 
-    def scroll_to(progress: float) -> None:
-        page.evaluate(
-            """(progress) => {
-              const box = document.querySelector("[data-story-track]").getBoundingClientRect();
-              const top = scrollY + box.top + progress * (box.height - innerHeight);
-              scrollTo({ top, behavior: "instant" });
-            }""",
-            progress,
-        )
+    page.goto(f"{site_url}/404.html")
+    result = page.evaluate(
+        """async () => {
+          const { MagnetNet, move, plan } = await import("/assets/js/magnet.js");
+          const net = new MagnetNet(await (await fetch("/assets/data/magnet.json")).json());
+          let seed = 5;
+          const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          const follow = ({ load = 1, cut = false } = {}) => {
+            let current = 1.9;
+            let real = [(5 * current * current) / 9.8, 0];
+            let past = [real[0], real[0], real[0]];
+            let total = 0;
+            for (let t = 0; t < 600; t += 1) {
+              const before = current;
+              if (t % 12 === 0) current = 1.2 + 1.4 * random();
+              const said = net.next(cut ? [1.8, 1.8, 1.8] : past, current, before);
+              real = move(real, current, load);
+              past = [said, past[0], past[1]];
+              total += Math.abs(said - real[0]);
+            }
+            return total / 600;
+          };
+          const control = [0.9, 3.1, 1.6].map((target) => {
+            let real = [1.8, 0];
+            let past = [1.8, 1.8, 1.8];
+            let before = 1.9;
+            for (let t = 0; t < 40; t += 1) {
+              const [current] = plan(net, past, before, target).currents;
+              real = move(real, current);
+              past = [real[0], past[0], past[1]];
+              before = current;
+            }
+            return Math.abs(real[0] - target);
+          });
+          return { size: net.size, usual: follow(), loaded: follow({ load: 1.5 }), cut: follow({ cut: true }), control };
+        }"""
+    )
+    assert result["size"] == 85
+    assert result["usual"] < 0.03, result
+    assert result["loaded"] > 10 * result["usual"], result
+    assert result["cut"] > 10 * result["usual"], result
+    assert max(result["control"]) < 0.12, result
 
-    scroll_to(0.44)
-    expect(clock).to_have_text("640", timeout=10_000)
-    expect(direction).to_have_text("forward")
-    expect(page.locator("[data-story-all]")).to_have_text("49.6 MB")
 
-    scroll_to(1)
-    expect(clock).to_have_text("000", timeout=10_000)
-    expect(direction).to_have_text("backward")
-    expect(page.locator("[data-story-proof]")).to_be_visible()
-    expect(page.locator("[data-story-fixed-count]")).to_have_text("0")
-    assert int(page.locator("[data-story-float-count]").inner_text().replace(",", "")) > 1000
+def test_magnet_modes_in_the_page(page: Page, site_url: str) -> None:
+    _open_home(page, site_url)
+    _scroll(page, "[data-magnet]", 0, 300)
+    page.evaluate("works.magnet.then((part) => { window.magnet = part; })")
+    page.wait_for_function("window.magnet")
+    status = page.locator("[data-magnet-status]")
+    action = page.locator("[data-magnet-action]")
+    slider = page.locator("[data-magnet-slider]")
+    expect(status).to_have_text("The network keeps up without ever seeing the magnet.")
+    action.click()
+    expect(status).to_have_text("Without its own last answers, it is lost.")
 
-    # Jumping straight past the turning point still reports the whole run.
-    page.evaluate("scrollTo({ top: 0, behavior: 'instant' })")
-    page.wait_for_timeout(900)
-    scroll_to(1)
-    expect(clock).to_have_text("000", timeout=10_000)
-    expect(page.locator("[data-story-all]")).to_have_text("49.6 MB")
+    page.locator("[data-mode='control']").click()
+    expect(action).to_be_hidden()
+    _set_slider(page, "[data-magnet-slider]", 80)
+    page.wait_for_function("Math.abs(magnet.state.height - 2.8) < 0.15", timeout=10_000)
+    expect(status).to_contain_text("169 futures")
 
-    # The dark section takes the masthead with it, and gives it back.
-    expect(page.locator("[data-header]")).to_have_class(re.compile("is-over-dark"))
-    page.evaluate("scrollTo({ top: 0, behavior: 'instant' })")
-    expect(page.locator("[data-header]")).not_to_have_class(re.compile("is-over-dark"))
+    page.locator("[data-mode='faults']").click()
+    _set_slider(page, "[data-magnet-slider]", 60)
+    expect(status).to_have_text("All as expected.")
+    action.click()
+    expect(status).to_have_text("Something is wrong with the magnet.", timeout=10_000)
+    expect(action).to_have_text("Take the weight off")
+    assert slider.input_value() == "60"  # the demonstration leaves a visitor alone
+
+
+def _step_at(page: Page, part: float) -> None:
+    _scroll(page, "[data-undo]", part)
+
+
+def test_undo_sequence_returns_to_its_start(page: Page, site_url: str) -> None:
+    _open_home(page, site_url)
+    stored = lambda name: page.locator(f"[data-stack='{name}'] [data-stack-count]")  # noqa: E731
+
+    _step_at(page, 0.45)
+    page.wait_for_function("works.undo.field.step === 560", timeout=10_000)
+    assert page.evaluate("works.undo.field.mismatches()") > 10_000
+    expect(stored("all")).to_have_text("560")
+
+    _step_at(page, 1)
+    page.wait_for_function("works.undo.field.step === 0", timeout=10_000)
+    assert page.evaluate("works.undo.field.mismatches()") == 0
+    # Storage is counted for the whole run, not for where the replay stands.
+    expect(stored("all")).to_have_text("560")
+    expect(stored("some")).to_have_text("31")
+    expect(stored("ours")).to_have_text("2")
+
+    proof = page.locator("[data-undo-step='exact'] p")
+    expect(proof).to_contain_text(re.compile(r": 0 of [\d,]+ numbers changed"), timeout=15_000)
+    assert page.evaluate("works.undo.proof.float") > 10_000
+
+
+def test_checkpoint_count_is_the_smallest_that_works(page: Page, site_url: str) -> None:
+    """Dynamic programming over schedules that compute no step more than twice."""
+
+    page.goto(f"{site_url}/404.html")
+    page.add_script_tag(url=f"{site_url}/assets/js/vendor/gsap.min.js")
+    page.add_script_tag(url=f"{site_url}/assets/js/vendor/ScrollTrigger.min.js")
+    counts = page.evaluate(
+        """async () => {
+          const { checkpoints } = await import("/assets/js/undo.js");
+          return Array.from({ length: 560 }, (_, i) => checkpoints(i + 1));
+        }"""
+    )
+    # With s states kept and at most r passes, (s + r)! / (s! r!) steps can be reversed.
+    for steps, kept in enumerate(counts, start=1):
+        reach = lambda s: (s + 3) * (s + 2) // 2  # noqa: E731
+        assert reach(kept) >= steps and (kept == 0 or reach(kept - 1) < steps)
+
+
+@pytest.mark.parametrize(
+    ("width", "height"), ((375, 553), (844, 390), (1024, 768), (1366, 660), (1920, 1080))
+)
+def test_pinned_text_is_readable(
+    page: Page, site_url: str, width: int, height: int
+) -> None:
+    """Each caption is on screen, clear of the header and of the stacks."""
+
+    _open_home(page, site_url, width, height)
+    check = """(selector) => {
+      const node = document.querySelector(selector);
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const box = range.getBoundingClientRect();
+      const bar = document.querySelector(".dock").getBoundingClientRect();
+      const problems = [];
+      if (getComputedStyle(node).visibility !== "visible") problems.push("hidden");
+      if (Number(getComputedStyle(node).opacity) < 0.99) problems.push("faint");
+      if (box.top < bar.bottom || box.bottom > innerHeight) problems.push("outside");
+      if (box.left < 0 || box.right > innerWidth) problems.push("cut");
+      for (const stack of document.querySelectorAll("[data-stack]")) {
+        const other = stack.getBoundingClientRect();
+        if (box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom)
+          problems.push("covered");
+      }
+      return problems;
+    }"""
+    found = {}
+    for step, part in (("forward", 0.2), ("store", 0.45), ("undo", 0.7), ("exact", 0.97)):
+        _scroll(page, "[data-undo]", part, 1100)
+        found[step] = page.evaluate(check, f"[data-undo-step='{step}']")
+    for index, part in ((1, 0.15), (2, 0.55), (3, 0.92)):
+        _scroll(page, "[data-zoom]", part, 1100)
+        found[index] = page.evaluate(check, f".zoom-names li:nth-child({index})")
+    assert not any(found.values()), found
+
+
+@pytest.mark.parametrize("width", (390, 1440))
+def test_moving_page_stays_accessible(page: Page, site_url: str, width: int) -> None:
+    """Text that waits for its scroll position is still there for a screen reader."""
+
+    _open_home(page, site_url, width)
+    for part in (("[data-opening]", 1), ("[data-undo]", 0.7), ("[data-zoom]", 0.5)):
+        _scroll(page, *part)
+        results = Axe().run(page)
+        assert results.violations_count == 0, results.response.get("violations", [])
+        for level in (1, 2, 3):
+            spoken = page.get_by_role("heading", level=level).count()
+            assert spoken == page.locator(f"main h{level}").count(), (part, level)
+
+
+@pytest.mark.parametrize("name", ("index.html", "cv.html"))
+def test_print_shows_the_text(page: Page, site_url: str, name: str) -> None:
+    page.set_viewport_size({"width": 720, "height": 960})
+    _open_page_without_errors(page, f"{site_url}/{name}")
+    page.emulate_media(media="print")
+    for heading in page.locator("main :is(h1, h2, h3)").all():
+        expect(heading).to_be_visible()
+        expect(heading).to_have_css("opacity", "1")
+    if name == "cv.html":
+        expect(page.locator(".brand")).to_be_visible()
+
+
+def test_fiber_breaks_under_load(page: Page, site_url: str) -> None:
+    _open_home(page, site_url)
+    _scroll(page, "[data-cell]", 0, 200)
+    number = page.locator("[data-cell-stiffness]")
+    # It is pulled once when it arrives.
+    expect(number).to_have_text(re.compile(r"^\d%$|^1\d%$"), timeout=10_000)
+
+    left = []
+    for value in range(0, 61, 6):
+        _set_slider(page, "[data-cell-slider]", value)
+        left.append(int(number.inner_text().rstrip("%")))
+    assert left[0] == 100 and left == sorted(left, reverse=True) and left[-1] < 20
+    hurt = page.evaluate(
+        "(() => { const { damage, kind } = works.cell.state; return [Math.max(...damage), damage.some((d, i) => d && kind[i])]; })()"
+    )
+    assert hurt[0] > 0.9 and hurt[1] is False  # the matrix breaks, not the fiber
+
+    before = page.evaluate("[...works.cell.state.kind]")
+    page.locator("[data-cell-new]").click()
+    page.wait_for_function(
+        "(before) => works.cell.state.kind.some((kind, i) => kind !== before[i])", arg=before
+    )
 
 
 def test_reduced_motion_keeps_everything_still(page: Page, site_url: str) -> None:
     page.emulate_media(reduced_motion="reduce")
-    page.set_viewport_size({"width": 1440, "height": 900})
-    _open_page_without_errors(page, f"{site_url}/index.html")
-    expect(page.locator("[data-story]")).to_have_class(re.compile("is-still"))
-    page.wait_for_timeout(1500)
-    expect(page.locator("[data-hero]")).to_have_attribute("data-time", "rest")
-    page.locator("[data-field-slot]").click()
-    page.wait_for_timeout(300)
-    expect(page.locator("[data-hero]")).to_have_attribute("data-time", "rest")
-    assert page.locator("[data-field-step]").inner_text() == "0"
-    expect(page.locator("[data-story-proof]")).to_be_visible()
-    # The memory figure belongs to the step shown next to it.
-    step = int(page.locator("[data-story-clock]").inner_text())
-    assert page.locator("[data-story-all]").inner_text() == f"{step * 176 * 110 * 4 / 1e6:.1f} MB"
-    assert page.locator(".reveal").count() == 0
-    # The melody is shown whole, and plays only when asked.
-    page.locator("[data-tune-player]").scroll_into_view_if_needed()
-    expect(page.locator("[data-roll='many']")).to_have_attribute("data-ready", "")
-    page.wait_for_timeout(500)
-    expect(page.locator("[data-tune-play]")).to_have_text("Play")
+    _open_home(page, site_url)
+    expect(page.locator("html")).not_to_have_class(re.compile(r"\bsim\b"))
+    expect(page.locator("#narx h2")).to_be_visible()
+    for step in page.locator("[data-undo-step]").all():
+        expect(step).to_be_visible()
+    _scroll(page, "[data-magnet]", 0, 300)
+    expect(page.locator("[data-box='written']")).to_be_visible()
+    _scroll(page, "[data-compare]", 0, 300)
+    expect(page.locator("[data-waits]")).to_be_visible(timeout=15_000)
+
+    pictures = """() => [...document.querySelectorAll("canvas")]
+      .filter((canvas) => canvas.width && canvas.getContext("2d"))
+      .map((canvas) => canvas.toDataURL())"""
+    before = page.evaluate(pictures)
+    page.wait_for_timeout(900)
+    assert len(before) > 10 and page.evaluate(pictures) == before
+    # Nothing plays unless asked.
+    expect(page.locator("[data-box='fixed'] [data-box-play]")).to_have_text("Play")
 
 
-@pytest.mark.parametrize(
-    ("width", "height"), ((375, 553), (390, 844), (844, 390), (1024, 768), (1280, 680))
-)
-def test_story_text_is_never_covered(
-    page: Page, site_url: str, width: int, height: int
-) -> None:
-    """Every caption is fully readable, clear of the pinned plate, at some point."""
-
-    page.set_viewport_size({"width": width, "height": height})
-    _open_page_without_errors(page, f"{site_url}/index.html")
-    covered = page.evaluate(
-        """() => {
-          const stage = document.querySelector("[data-story-stage]");
-          const inner = stage.querySelector(".stage-inner");
-          const header = document.querySelector("[data-header]");
-          const track = document.querySelector("[data-story-track]");
-          const steps = [...document.querySelectorAll("[data-story-step]")];
-          const seen = new Set();
-          const top = scrollY + track.getBoundingClientRect().top - innerHeight;
-          for (let y = top; y < top + track.offsetHeight + innerHeight * 2; y += 12) {
-            scrollTo({ top: y, behavior: "instant" });
-            const plate = inner.getBoundingClientRect();
-            const bar = header.getBoundingClientRect().bottom;
-            for (const step of steps) {
-              const first = step.firstElementChild.getBoundingClientRect();
-              const last = step.lastElementChild.getBoundingClientRect();
-              const beside = first.right <= plate.left || first.left >= plate.right;
-              const clear = beside || first.top >= plate.bottom || last.bottom <= plate.top;
-              if (clear && first.top >= bar && last.bottom <= innerHeight) {
-                seen.add(step.dataset.storyStep);
-              }
-            }
-          }
-          return steps.map((step) => step.dataset.storyStep).filter((id) => !seen.has(id));
-        }"""
-    )
-    assert covered == []
-
-
-@pytest.mark.parametrize("blocked", ("vendor/gsap.min.js", "home.js"))
+@pytest.mark.parametrize("blocked", ("vendor/gsap.min.js", "home.js", "box.js"))
 def test_home_page_recovers_when_a_script_is_missing(
     page: Page, site_url: str, blocked: str
 ) -> None:
     page.route(f"**/{blocked}", lambda route: route.abort())
     page.goto(f"{site_url}/index.html")
-    expect(page.locator("html")).not_to_have_class(re.compile(r"\bsim\b"))
-    expect(page.locator("[data-story-stage]")).to_be_hidden()
-    expect(page.locator("[data-field-console]")).to_be_hidden()
-    expect(page.locator(".story-live").first).to_be_hidden()
-    expect(page.locator(".story-step h3").first).to_be_visible()
+    expect(page.locator("html")).not_to_have_class(re.compile(r"\bsim\b"), timeout=8_000)
+    for selector in ("#narx h2", "[data-undo-step='exact'] h3", "#layers .closing-text"):
+        expect(page.locator(selector)).to_be_visible()
+    for selector in ("[data-magnet-stage]", "[data-box='fixed']", "[data-cell-load]", ".zoom", ".doors-line"):
+        expect(page.locator(selector)).to_be_hidden()
+
+
+@pytest.mark.parametrize(
+    ("missing", "gone", "kept"),
+    (
+        ("tune.json", "[data-box='fixed']", "[data-magnet-stage]"),
+        ("magnet.json", "[data-magnet-stage]", "[data-box='fixed']"),
+    ),
+)
+def test_text_remains_when_a_network_is_missing(
+    page: Page, site_url: str, missing: str, gone: str, kept: str
+) -> None:
+    page.route(f"**/{missing}", lambda route: route.abort())
+    page.goto(f"{site_url}/index.html")
+    page.wait_for_function("window.works?.cell")
+    _scroll(page, "[data-magnet]", 0, 300)
+    expect(page.locator(kept)).to_be_visible()
+    expect(page.locator(gone)).to_be_hidden()
+    for part, heading in zip((".magnet", ".inside", ".written"), page.locator(".chapter h3").all()):
+        _scroll(page, part, 0, 300)
+        expect(heading).to_be_visible()
 
 
 def test_dots_keep_their_colors_without_webgl(page: Page, site_url: str) -> None:
@@ -626,36 +845,9 @@ def test_dots_keep_their_colors_without_webgl(page: Page, site_url: str) -> None
     assert pixels == [[10, 20, 30, 255], [200, 100, 50, 255]]
 
 
-def test_topic_filter_shows_only_matching_entries(page: Page, site_url: str) -> None:
-    _open_page_without_errors(page, f"{site_url}/research.html")
-    entries = page.locator("[data-tags]")
-    total = entries.count()
-    topics = page.locator("[data-topic]")
-    assert topics.count() > 1
-
-    for index in range(topics.count()):
-        topic = topics.nth(index)
-        name = topic.get_attribute("data-topic")
-        stated = int(topic.locator(".topic-count").inner_text())
-        topic.click()
-        expect(topic).to_have_attribute("aria-pressed", "true")
-        visible = page.locator("[data-tags]:visible")
-        expect(visible).to_have_count(stated)
-        for entry in visible.all():
-            assert name in (entry.get_attribute("data-tags") or "").split("|")
-
-    # Choosing the same topic again clears the filter.
-    topics.last.click()
-    expect(page.locator("[data-tags]:visible")).to_have_count(total)
-
-    # A tag inside an entry works the same way.
-    page.locator("[data-tags] button.tag", has_text="LSTM").first.click()
-    expect(page.locator('[data-topic="LSTM"]')).to_have_attribute("aria-pressed", "true")
-
-
 MELODY_NETWORKS = """
 async () => {
-  const { Narx, stream, usualScores } = await import("/assets/js/tune.js");
+  const { Narx, stream, usualScores } = await import("/assets/js/narx.js");
   const data = await (await fetch("/assets/data/tune.json")).json();
   let seed = 7;
   const note = () => ((seed = (seed * 16807) % 2147483647) >> 8) % 8;
@@ -700,17 +892,15 @@ async () => {
 """
 
 
-def test_melody_networks_do_what_the_page_says(page: Page, site_url: str) -> None:
+def test_trained_networks_do_what_the_page_says(page: Page, site_url: str) -> None:
     page.goto(f"{site_url}/404.html")
     report = page.evaluate(MELODY_NETWORKS)
     fixed, many = report["fixed"], report["many"]
-    names = {network["id"]: network["detail"] for network in PROFILE["tune"]["networks"]}
 
     # Same size, so that only the training differs.
     assert (fixed["size"], fixed["taps"]) == (many["size"], many["taps"])
 
     trained = fixed["waits"][0]
-    assert names["fixed"] == f"always {trained} steps"
     assert fixed["at"][str(trained)]["right"] >= 0.99
     for wait, result in fixed["at"].items():
         # It answers at the same step wherever the cue is.
@@ -719,82 +909,87 @@ def test_melody_networks_do_what_the_page_says(page: Page, site_url: str) -> Non
             assert result["right"] < 0.2, (wait, result)
 
     low, high = many["waits"]
-    assert names["many"] == f"{low} to {high} steps"
     for wait in range(low, high + 1):
         result = many["at"][str(wait)]
         assert result["right"] >= 0.99, (wait, result)
         assert result["start"] == wait + 8 and result["share"] >= 0.98, (wait, result)
 
-
-    # The first lets the tune go round; the second holds a steady pattern.
-    assert fixed["taps"] == 13
-    assert fixed["echo"] >= 0.95 and many["echo"] < 0.4, (fixed["echo"], many["echo"])
-    assert many["steady"] >= 0.85, many["steady"]
+    # The first lets the tune go round a loop of 13 steps.
+    assert fixed["taps"] == 13 and fixed["echo"] >= 0.95
 
 
-def _open_melody(page: Page, site_url: str) -> None:
-    _open_page_without_errors(page, f"{site_url}/index.html")
-    page.locator("[data-tune-player]").scroll_into_view_if_needed()
-    expect(page.locator("[data-roll='many']")).to_have_attribute("data-ready", "")
+def test_written_network_makes_no_mistakes(page: Page, site_url: str) -> None:
+    """A sample; scripts/write_melody.py checks all 2,097,152 tunes."""
 
-
-def _set_slider(page: Page, selector: str, value: int) -> None:
-    page.locator(selector).evaluate(
-        """(slider, value) => {
-          slider.value = value;
-          slider.dispatchEvent(new Event("input", { bubbles: true }));
-        }""",
-        value,
+    page.goto(f"{site_url}/404.html")
+    wrong = page.evaluate(
+        """async () => {
+          const { Narx, stream, correct } = await import("/assets/js/narx.js");
+          const data = await (await fetch("/assets/data/tune.json")).json();
+          const network = new Narx(data.written);
+          let seed = 3;
+          const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          const tunes = Array.from({ length: 4000 }, () =>
+            Array.from({ length: 7 }, () => Math.floor(random() * 8)));
+          tunes.push(...Array.from({ length: 8 }, (_, note) => Array(7).fill(note)));
+          let wrong = 0;
+          tunes.forEach((tune, i) => {
+            const wait = i % 40 ? 1 + (i % 60) : 1000;
+            const { said } = network.run(stream(tune, wait, 14 + wait));
+            // Silence until the cue, then the whole tune.
+            if (correct(tune, wait, said) < 7 || said.slice(0, 7 + wait).some((note) => note < 8)) wrong += 1;
+          });
+          return wrong;
+        }"""
     )
+    assert wrong == 0
 
 
-def test_melody_player_responds(page: Page, site_url: str) -> None:
-    page.set_viewport_size({"width": 1440, "height": 900})
-    _open_melody(page, site_url)
-    verdict = page.locator("[data-tune-verdict]")
-    first = page.locator("[data-tune-score='fixed']")
-    second = page.locator("[data-tune-score='many']")
+def test_boxes_open_and_answer(page: Page, site_url: str) -> None:
+    _open_home(page, site_url)
+    _scroll(page, "[data-magnet]", 0, 300)
+    trained, written = page.locator("[data-box='fixed']"), page.locator("[data-box='written']")
+    expect(trained).to_be_visible()
+    verdict = trained.locator("[data-box-verdict]")
+    expect(verdict).to_have_text("7 of 7 on its test. Perfect. Now open the box.")
 
-    # Played once on arrival, then the result is stated.
-    expect(verdict).to_contain_text("could not tell them apart", timeout=15_000)
-    expect(first).to_have_text("7 of 7 right")
-    expect(second).to_have_text("7 of 7 right")
+    # It plays once on arrival, and then the box opens.
+    trained.scroll_into_view_if_needed()
+    _scroll(page, "[data-box='fixed']", 0, 300)
+    button = trained.locator("[data-box-open]")
+    expect(button).to_have_attribute("aria-expanded", "true", timeout=15_000)
+    expect(verdict).to_contain_text("Perfect score, wrong reason.")
+    _set_slider(page, "#wait-fixed", 12)
+    expect(trained.locator("[data-box-score]")).to_have_text("0 of 7")
+    expect(verdict).to_contain_text("It still plays at step 27, 7 steps too late.")
+    button.click()
+    expect(button).to_have_attribute("aria-expanded", "false")
 
-    _set_slider(page, "#tune-wait", 12)
-    expect(verdict).to_contain_text("answers at step 27, as it always does, 7 steps after it should")
-    expect(first).to_have_text("0 of 7 right")
-    expect(second).to_have_text("7 of 7 right")
+    _set_slider(page, "#wait-written", 150)
+    expect(written.locator("[data-box-score]")).to_have_text("7 of 7")
+    expect(written.locator("[data-box-verdict]")).to_contain_text("It holds 1155665")
 
-    # A tune of the visitor's own.
-    keys = page.locator("[data-tune-keys] button")
+    # A tune of the visitor's own; the note number is its digit.
+    keys = written.locator("[data-box-keys] button")
     assert keys.count() == 8
+    written.scroll_into_view_if_needed()
     for index in (7, 0, 3, 1, 6, 2, 5):
         keys.nth(index).click()
-    expect(second).to_have_text("7 of 7 right")
+    expect(written.locator("[data-box-score]")).to_have_text("7 of 7")
+    expect(written.locator("[data-box-verdict]")).to_contain_text("It holds 8142736")
 
-    # The cue can be dragged.
-    box = page.locator("[data-roll='input']").bounding_box()
-    assert box is not None
-    page.mouse.move(box["x"] + box["width"] * 19 / 54, box["y"] + 40)
-    page.mouse.down()
-    page.mouse.move(box["x"] + box["width"] * 26 / 54, box["y"] + 40, steps=8)
-    page.mouse.up()
-    expect(page.locator("[data-tune-wait]")).to_have_text("19 steps")
-    expect(first).to_have_text("7 of 7 right")
+    play = written.locator("[data-box-play]")
+    play.click()
+    expect(play).to_have_text("Stop")
+    play.click()
+    expect(play).to_have_text("Play")
 
-    page.locator("[data-tune-play]").click()
-    expect(page.locator("[data-tune-play]")).to_have_text("Stop")
-    page.locator("[data-tune-play]").click()
-    expect(page.locator("[data-tune-play]")).to_have_text("Play")
-    expect(verdict).to_contain_text("could not tell them apart")
-
-
-def test_melody_text_remains_when_the_networks_are_missing(page: Page, site_url: str) -> None:
-    page.route("**/tune.json", lambda route: route.abort())
-    page.goto(f"{site_url}/index.html")
-    page.locator("#tune").scroll_into_view_if_needed()
-    expect(page.locator("[data-tune-player]")).to_be_hidden()
-    expect(page.locator(".tune-notes h3").first).to_be_visible()
+    # The chart below is measured on the same networks.
+    page.locator("[data-compare]").scroll_into_view_if_needed()
+    text = page.locator("[data-waits-text]")
+    expect(text).to_contain_text("written 100%", timeout=20_000)
+    many, one = re.findall(r"trained at \w+ (\d+)%", text.inner_text())
+    assert 100 > int(many) > int(one)
 
 
 SEEDED = """
@@ -855,12 +1050,6 @@ def test_trainer_in_the_page(page: Page, site_url: str) -> None:
     assert abs(float(said) - float(actual)) <= 0.02
     assert page.locator("[data-adding-equation] b").count() == 11
 
-    # It steps aside while the page is filtered by topic.
-    page.locator("[data-topic='LSTM']").click()
-    expect(page.locator("[data-adding]")).to_be_hidden()
-    page.locator("[data-topic='LSTM']").click()
-    expect(page.locator("[data-adding]")).to_be_visible()
-
 
 def test_navigation_moves_between_pages(page: Page, site_url: str) -> None:
     page.set_viewport_size({"width": 1440, "height": 900})
@@ -883,11 +1072,9 @@ def test_content_is_available_without_javascript(
     page = context.new_page()
     response = page.goto(f"{site_url}/{name}", wait_until="networkidle")
     assert response is not None and response.ok
-    assert page.locator("[data-navigation]").evaluate(
-        "element => getComputedStyle(element).visibility"
-    ) == "visible"
-    assert page.locator("[data-menu-button]").evaluate(
-        "element => getComputedStyle(element).display"
-    ) == "none"
+    expect(page.locator("[data-navigation]")).to_be_visible()
+    for button in ("[data-menu-button]", "[data-theme-toggle]"):
+        expect(page.locator(button)).to_be_hidden()
+    assert page.evaluate("document.documentElement.scrollWidth") <= 391
     assert page.locator("main").inner_text().strip()
     context.close()

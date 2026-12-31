@@ -285,7 +285,7 @@ function start(section) {
     const { ink, soft, faint, line, accent, wash, surface } = colors;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
-    context.font = "500 12.5px Inter, sans-serif";
+    context.font = `620 ${width < 600 ? 13 : 16}px "Mona Sans", sans-serif`;
     context.textBaseline = "alphabetic";
 
     // The lengths it was trained on.
@@ -319,12 +319,12 @@ function start(section) {
       context.fillRect(x(t + 1) - thick / 2, height - 1 - size, thick, size);
     }
     context.fillStyle = soft;
-    context.fillText("the stream, two numbers marked", x(example.second + 1) + 10, height - tall - 5);
+    context.fillText("the stream, two numbers marked", x(example.second + 1) + 10, height - tall - 9);
 
     // The right answer.
     const { first, second, values, sum } = example;
     context.strokeStyle = ink;
-    context.lineWidth = 1.5;
+    context.lineWidth = 3;
     context.setLineDash([5, 5]);
     context.beginPath();
     context.moveTo(x(1), y(0));
@@ -342,7 +342,7 @@ function start(section) {
     context.rect(left, 0, right - left, bottom);
     context.clip();
     context.strokeStyle = accent;
-    context.lineWidth = 2.5;
+    context.lineWidth = 6;
     context.lineJoin = "round";
     context.beginPath();
     for (let t = 0; t < HORIZON; t += 1) {
@@ -359,10 +359,10 @@ function start(section) {
     const above = trace[shown] > sum;
     context.textAlign = "right";
     context.fillStyle = ink;
-    context.fillText(`the sum, ${sum.toFixed(2)}`, right, y(sum) + (above ? 18 : -9));
+    context.fillText(`the sum, ${sum.toFixed(2)}`, right, y(sum) + (above ? 24 : -14));
     if (!training && shown > HORIZON / 3) {
       const rising = trace[shown] > trace[shown - 1] + 1e-3;
-      context.fillText("the network", x(shown + 1) - (rising ? 8 : 0), y(trace[shown]) + (above ? -11 : 20));
+      context.fillText("the network", x(shown + 1) - (rising ? 8 : 0), y(trace[shown]) + (above ? -16 : 28));
     }
     context.textAlign = "left";
 
@@ -379,7 +379,7 @@ function start(section) {
     context.strokeStyle = surface;
     context.lineWidth = 2;
     context.beginPath();
-    context.arc(x(step), answer, 6, 0, Math.PI * 2);
+    context.arc(x(step), answer, 10, 0, Math.PI * 2);
     context.fill();
     context.stroke();
   };

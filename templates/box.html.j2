@@ -1,0 +1,23 @@
+        <div class="box-stage" data-box="{{ network }}" hidden>
+          <div class="box">
+            <canvas aria-hidden="true" data-box-inside></canvas>
+            <div class="lid" aria-hidden="true"><i data-lid></i><i data-lid></i></div>
+            <p class="box-label">{{ title }} <b data-box-score></b></p>
+            <button class="box-open" type="button" aria-expanded="false" data-box-open>Open the box</button>
+          </div>
+          <div class="box-side">
+            <div class="keys" role="group" aria-label="Notes. The network hears the last seven you play." data-box-keys></div>
+            <canvas class="roll" aria-hidden="true" data-box-roll></canvas>
+            <div class="box-controls">
+              <label for="wait-{{ network }}">Silence before the cue</label>
+              <output for="wait-{{ network }}" data-box-wait></output>
+              <input id="wait-{{ network }}" type="range" data-box-slider>
+              <p class="links">
+                <button class="button" type="button" data-box-play>Play</button>
+                <button class="button button-quiet" type="button" data-box-tune>Change tune</button>
+                <button class="button button-quiet" type="button" aria-pressed="false" data-box-sound>Sound off</button>
+              </p>
+            </div>
+            <p class="readout" role="status" data-box-verdict></p>
+          </div>
+        </div>

@@ -236,7 +236,6 @@ export function readColor(element, property) {
   return color;
 }
 
-export const mixColor = (a, b, t) => a.map((value, i) => value + (b[i] - value) * t);
 
 const smoothstep = (low, high, value) => {
   const t = Math.min(1, Math.max(0, (value - low) / (high - low)));

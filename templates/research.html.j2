@@ -1,134 +1,79 @@
 {% extends "base.html.j2" %}
 
-{% block description %}Research on memory in ReLU NARX networks, reversible computational mechanics, surrogate models for composite damage, adjoint methods, and structural health monitoring by {{ site.name }}.{% endblock %}
+{% block description %}Research projects on explainable ReLU NARX networks, bit-reversible simulation, and composite damage by {{ site.name }}, with code.{% endblock %}
 
 {% block content %}
-    <section class="page-head">
+    <section class="page-head shell">
+      <h1>{{ page.heading }}</h1>
+      <p>{{ page.intro }}</p>
+    </section>
+
+    <section class="shell" aria-label="{{ project_groups[0].title }}">
+      <div class="tiles">
+        {% for project in project_groups[0].projects %}
+        <article class="tile tile-{{ project.get('world', 'plain') }}">
+          <h2>{{ project.title }}</h2>
+          <p class="tile-meta">{{ project.role }}, {{ project.period }}</p>
+          <p>{{ project.summary }}</p>
+          <ul class="tags" aria-label="Tools and topics">
+            {% for tag in project.tags %}<li>{{ tag }}</li>{% endfor %}
+          </ul>
+          {% if project.get('url') %}
+          <p class="links"><a class="button" href="{{ project.url }}"{{ project.url|away }}>{{ project.url_label }}</a></p>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="world world-narx trainer" id="train" aria-labelledby="train-heading" data-adding>
       <div class="shell">
-        <p class="kicker">Research</p>
-        <h1>{{ page.heading }}</h1>
-        <p class="page-intro">{{ page.intro }}</p>
-      </div>
-    </section>
-
-    <section class="topics" aria-labelledby="topics-heading" data-topics hidden>
-      <div class="shell topics-inner">
-        <h2 class="topics-title" id="topics-heading">Filter by topic</h2>
-        <ul class="topics-list">
-          {% for topic in topics %}
-          <li><button class="topic" type="button" aria-pressed="false" data-topic="{{ topic.name }}">{{ topic.name }} <span class="topic-count">{{ topic.count }}</span></button></li>
-          {% endfor %}
-        </ul>
-        <p class="topics-status" role="status" data-topics-status></p>
-      </div>
-    </section>
-
-    <section class="band" aria-labelledby="areas-heading" data-topic-section>
-      <div class="shell rail-grid">
-        <h2 class="section-title" id="areas-heading">Areas</h2>
-        <div class="area-list">
-          {% for area in research_areas %}
-          <article class="area" data-tags="{{ area.tags|join('|') }}">
-            <canvas class="area-figure" aria-hidden="true" data-figure="{{ area.figure }}"></canvas>
-            <div class="area-head">
-              <p class="area-meta">
-                <span class="area-index">{{ "%02d"|format(loop.index) }}</span>
-                <span class="pill">{{ area.period }}</span>
-              </p>
-              <h3>{{ area.title }}</h3>
-            </div>
-            <p>{{ area.summary }}</p>
-            <ul class="area-points">
-              {% for point in area.points %}
-              <li>{{ point }}</li>
-              {% endfor %}
-            </ul>
-            <ul class="tag-list" aria-label="Topics">
-              {% for tag in area.tags %}<li class="tag">{{ tag }}</li>{% endfor %}
-            </ul>
-            {% if area.get('link') %}
-            <a class="text-link" href="{{ area.link }}"{{ area.link|away }}>{{ area.link_label }}</a>
-            {% endif %}
-          </article>
-          {% endfor %}
-        </div>
-      </div>
-    </section>
-
-    <section class="band band-tint" id="train" aria-labelledby="train-heading" data-unfiltered data-adding>
-      <div class="shell rail-grid">
-        <h2 class="section-title" id="train-heading">{{ adding.title }}</h2>
-        <div class="trainer">
-          <h3>{{ adding.heading }}</h3>
-          {% for paragraph in adding.text %}
-          <p>{{ paragraph|bold }}</p>
-          {% endfor %}
-          <div class="trainer-live" data-adding-live hidden>
-            <div class="trainer-controls">
-              {% for button in adding.buttons %}
-              <button class="trainer-button" type="button" aria-pressed="false" data-adding-train="{{ button.id }}">{{ button.label }}</button>
-              {% endfor %}
-              <button class="trainer-new" type="button" data-adding-new>New numbers</button>
-            </div>
-            <canvas class="trainer-plot" aria-hidden="true" data-adding-plot></canvas>
-            <div class="trainer-ask">
-              <label for="ask-step">Ask for the sum at step</label>
-              <output for="ask-step" data-adding-step></output>
-              <input id="ask-step" type="range" data-adding-slider>
-              <p data-adding-answer></p>
-            </div>
-            <p class="trainer-progress" data-adding-progress></p>
-            <p class="trainer-verdict" role="status" data-adding-verdict></p>
-            <div class="trainer-network">
-              <h4>The whole network</h4>
-              <p class="equation" data-adding-equation></p>
-            </div>
-          </div>
-          <p class="trainer-note">{{ adding.note }} <a href="{{ adding.note_url }}"{{ adding.note_url|away }}>{{ adding.note_label }}</a></p>
-        </div>
-      </div>
-    </section>
-
-    {% for group in project_groups %}
-    <section class="band{{ ' band-tint' if not loop.first else '' }}" aria-labelledby="group-{{ loop.index }}" data-topic-section>
-      <div class="shell rail-grid">
-        <h2 class="section-title" id="group-{{ loop.index }}">{{ group.title }}</h2>
-        <div>
-          <p class="section-intro">{{ group.intro }}</p>
-          <div class="project-list">
-            {% for project in group.projects %}
-            <article class="project" data-tags="{{ project.tags|join('|') }}">
-              <p class="project-meta">
-                <span class="project-period">{{ project.period }}</span>
-                <span class="project-role">{{ project.role }}</span>
-              </p>
-              <div class="project-body">
-                <h3>{{ project.title }}</h3>
-                <p>{{ project.summary }}</p>
-                <ul class="tag-list" aria-label="Tools and topics">
-                  {% for tag in project.tags %}<li class="tag">{{ tag }}</li>{% endfor %}
-                </ul>
-                {% if project.get('url') %}
-                <a class="text-link" href="{{ project.url }}"{{ project.url|away }}>{{ project.url_label }}</a>
-                {% endif %}
-              </div>
-            </article>
+        <h2 id="train-heading">{{ adding.heading }}</h2>
+        {% for paragraph in adding.text %}
+        <p class="cover-text">{{ paragraph|bold }}</p>
+        {% endfor %}
+        <div class="trainer-live" data-adding-live hidden>
+          <div class="trainer-controls">
+            {% for button in adding.buttons %}
+            <button class="button" type="button" aria-pressed="false" data-adding-train="{{ button.id }}">{{ button.label }}</button>
             {% endfor %}
+            <button class="button button-quiet" type="button" data-adding-new>New numbers</button>
+          </div>
+          <canvas class="trainer-plot" aria-hidden="true" data-adding-plot></canvas>
+          <div class="trainer-ask">
+            <label for="ask-step">Ask for the sum at step</label>
+            <output for="ask-step" data-adding-step></output>
+            <input id="ask-step" type="range" data-adding-slider>
+            <p data-adding-answer></p>
+          </div>
+          <p class="trainer-progress" data-adding-progress></p>
+          <p class="readout" role="status" data-adding-verdict></p>
+          <div class="trainer-network">
+            <h3>The whole network</h3>
+            <p class="equation" data-adding-equation></p>
           </div>
         </div>
+        <p class="small">{{ adding.note }} <a href="{{ adding.note_url }}"{{ adding.note_url|away }}>{{ adding.note_label }}</a></p>
       </div>
+    </section>
+
+    {% for group in project_groups[1:] %}
+    <section class="shell code" aria-labelledby="group-{{ loop.index }}">
+      <h2 id="group-{{ loop.index }}">{{ group.title }}</h2>
+      <p class="code-intro">{{ group.intro }}</p>
+      <ul class="code-list">
+        {% for project in group.projects %}
+        <li>
+          <h3>{{ project.title }}</h3>
+          <p>{{ project.summary }}</p>
+          <p class="links"><a class="button button-quiet" href="{{ project.url }}"{{ project.url|away }}>{{ project.url_label }}<span class="visually-hidden">: {{ project.title }}</span></a></p>
+        </li>
+        {% endfor %}
+      </ul>
     </section>
     {% endfor %}
-
-    <section class="band">
-      <div class="shell next-page">
-        <p>Publications, conference papers, and talks are listed separately.</p>
-        <a class="button" href="publications.html">View publications</a>
-      </div>
-    </section>
 {% endblock %}
 
 {% block scripts %}
-  <script src="assets/js/research.js" type="module"></script>
   <script src="assets/js/adding.js" type="module"></script>
 {% endblock %}

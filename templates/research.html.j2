@@ -19,7 +19,12 @@
             {% for tag in project.tags %}<li>{{ tag }}</li>{% endfor %}
           </ul>
           {% if project.get('url') %}
-          <p class="links"><a class="button" href="{{ project.url }}"{{ project.url|away }}>{{ project.url_label }}</a></p>
+          <p class="links">
+            {% if project.get('page') %}
+            <a class="button" href="{{ project.page }}">Read more<span class="visually-hidden">: {{ project.title }}</span></a>
+            {% endif %}
+            <a class="button{{ ' button-quiet' if project.get('page') }}" href="{{ project.url }}"{{ project.url|away }}>{{ project.url_label }}</a>
+          </p>
           {% endif %}
         </article>
         {% endfor %}

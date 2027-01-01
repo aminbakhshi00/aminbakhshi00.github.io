@@ -139,6 +139,128 @@ def _import_map() -> Markup:
     return Markup(json.dumps({"imports": {f"./{path}": f"./{_asset(path)}" for path in paths}}))
 
 
+def _href(output: str) -> str:
+    """A link to one of our pages. The home page is always "./", its only address."""
+
+    return "./" if output == "index.html" else output
+
+
+def _address(profile: dict[str, Any], page: dict[str, Any]) -> str:
+    """The full address of a page, as search engines should list it."""
+
+    url = profile["site"]["url"]
+    return url if page["output"] == "index.html" else url + page["output"]
+
+
+def _person(profile: dict[str, Any]) -> dict[str, Any]:
+    site = profile["site"]
+    portrait = find_portrait(profile)
+    person = {
+        "@type": "Person",
+        "@id": site["url"] + "#person",
+        "name": site["name"],
+        "alternateName": site["also_known_as"],
+        "url": site["url"],
+        "description": site["description"],
+        "email": f"mailto:{site['email']}",
+        "jobTitle": site["role"],
+        "affiliation": {"@type": "CollegeOrUniversity", "name": site["affiliation"]},
+        "alumniOf": [
+            {"@type": "CollegeOrUniversity", "name": name}
+            for name in dict.fromkeys(item["institution"] for item in profile["education"])
+            if name != site["affiliation"]
+        ],
+        "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Stillwater",
+            "addressRegion": "Oklahoma",
+            "addressCountry": "US",
+        },
+        "sameAs": [
+            link["url"] for link in profile["links"] if not link["url"].startswith("mailto:")
+        ],
+        "knowsAbout": [work["name"] for work in profile["works"]],
+    }
+    if portrait:
+        person["image"] = site["url"] + portrait["src"]
+    return person
+
+
+def _articles(profile: dict[str, Any], world: str | None = None) -> list[dict[str, Any]]:
+    """The papers that are out: those with a `published_on` date."""
+
+    site, articles = profile["site"], []
+    for group in profile["publication_groups"]:
+        for entry in group["entries"]:
+            if not entry.get("published_on") or (world and entry.get("world") != world):
+                continue
+            # "Alibakhshi, M., & Khodabakhshi, P." is a list of "Family, I." names.
+            names = re.findall(r"[^,&]+, (?:[A-Z]\. ?)+", entry["authors"])
+            own = site["name"].split()[-1]
+            articles.append(
+                {
+                    "@type": "ScholarlyArticle",
+                    "@id": entry["url"],
+                    "url": entry["url"],
+                    "headline": entry["title"],
+                    "datePublished": entry["published_on"],
+                    "isPartOf": {"@type": "CreativeWork", "name": entry["published_in"]},
+                    "author": [
+                        {"@type": "Person", "@id": site["url"] + "#person", "name": site["name"]}
+                        if name.strip().startswith(own)
+                        else {"@type": "Person", "name": name.strip()}
+                        for name in names
+                    ],
+                }
+            )
+    return articles
+
+
+def structured_data(profile: dict[str, Any], page: dict[str, Any]) -> Markup:
+    """Describe a page to search engines: the person, the site, the page, the papers."""
+
+    site, url = profile["site"], _address(profile, page)
+    home, person = page["output"] == "index.html", site["url"] + "#person"
+    website = {
+        "@type": "WebSite",
+        "@id": site["url"] + "#website",
+        "url": site["url"],
+        "name": site["name"],
+        "publisher": {"@id": person},
+    }
+    about = {
+        "@type": "ProfilePage" if home else "WebPage",
+        "@id": url,
+        "url": url,
+        "name": page["title"],
+        "inLanguage": "en",
+        "isPartOf": {"@id": website["@id"]},
+        "mainEntity" if home else "author": {"@id": person},
+    }
+    graph = [about, website, _person(profile)]
+
+    if page["id"] == "publications":
+        graph += _articles(profile)
+    if page.get("world"):
+        about["description"] = page["description"]
+        graph += _articles(profile, page["world"])
+        research = next(item for item in profile["pages"] if item["id"] == "research")
+        trail = [(research["nav"], _address(profile, research)), (page["name"], url)]
+        graph.append(
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": place, "name": name, "item": item}
+                    for place, (name, item) in enumerate(trail, 1)
+                ],
+            }
+        )
+    text = json.dumps(
+        {"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=1
+    )
+    return Markup(text.replace("<", "\\u003c"))
+
+
 def _environment() -> Environment:
     environment = Environment(
         loader=FileSystemLoader(TEMPLATE_DIR),
@@ -148,7 +270,7 @@ def _environment() -> Environment:
         lstrip_blocks=True,
         keep_trailing_newline=True,
     )
-    environment.filters.update(bold=_bold, away=_away, raised=_raised)
+    environment.filters.update(bold=_bold, away=_away, raised=_raised, href=_href)
     environment.globals.update(asset=_asset, import_map=_import_map)
     return environment
 
@@ -161,8 +283,17 @@ def _write_if_changed(path: Path, text: str) -> bool:
     return True
 
 
-def render_pages(profile: dict[str, Any]) -> list[Path]:
-    """Render every navigation page plus the 404 page to the repository root."""
+def _wording(html: str) -> str:
+    """A page without the codes of its styles and scripts, to see if its text changed."""
+
+    return re.sub(r"\?v=[0-9a-f]{10}", "", html)
+
+
+def render_pages(profile: dict[str, Any]) -> tuple[list[Path], set[str]]:
+    """Render every page to the repository root.
+
+    Returns the files, and the names of those that say something new.
+    """
 
     environment = _environment()
     nav_pages = profile.get("pages") or []
@@ -190,30 +321,49 @@ def render_pages(profile: dict[str, Any]) -> list[Path]:
     )
 
     written: list[Path] = []
-    for page in [*nav_pages, ERROR_PAGE]:
-        template = environment.get_template(f"{page['output']}.j2")
-        rendered = template.render(**base_context, page=page).rstrip() + "\n"
+    changed: set[str] = set()
+    for page in [*nav_pages, *profile["works"], ERROR_PAGE]:
+        name = "work.html" if page.get("world") else page["output"]
+        template = environment.get_template(f"{name}.j2")
+        rendered = template.render(
+            **base_context,
+            page=page,
+            address=_address(profile, page),
+            structured_data=structured_data(profile, page),
+        )
+        rendered = rendered.rstrip() + "\n"
         output = ROOT / page["output"]
+        before = output.read_text(encoding="utf-8") if output.exists() else ""
+        if _wording(before) != _wording(rendered):
+            changed.add(page["output"])
         _write_if_changed(output, rendered)
         written.append(output)
-    return written
+    return written, changed
 
 
-def render_sitemap(profile: dict[str, Any], path: Path = SITEMAP_PATH) -> Path:
-    """Keep the sitemap in step with the rendered navigation pages."""
+def render_sitemap(
+    profile: dict[str, Any], changed: set[str], path: Path = SITEMAP_PATH
+) -> Path:
+    """List every page with the day it last changed.
 
-    base = profile["site"]["url"]
+    Search engines stop trusting the dates when all of them move with every build,
+    so a page that did not change keeps the date it has.
+    """
+
     today = date.today().isoformat()
+    old = path.read_text(encoding="utf-8") if path.exists() else ""
+    dates = dict(re.findall(r"<loc>(.+?)</loc>\s*<lastmod>(.+?)</lastmod>", old))
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ]
-    for page in profile.get("pages") or []:
-        location = base if page["output"] == "index.html" else base + page["output"]
+    for page in [*profile["pages"], *profile["works"]]:
+        location = _address(profile, page)
+        day = today if page["output"] in changed else dates.get(location, today)
         lines += [
             "  <url>",
             f"    <loc>{location}</loc>",
-            f"    <lastmod>{today}</lastmod>",
+            f"    <lastmod>{day}</lastmod>",
             "  </url>",
         ]
     lines.append("</urlset>")
@@ -315,8 +465,8 @@ def make_social_card(profile: dict[str, Any], path: Path = SOCIAL_CARD_PATH) -> 
 
 def build_site() -> list[Path]:
     profile = load_profile()
-    outputs = render_pages(profile)
-    outputs.append(render_sitemap(profile))
+    outputs, changed = render_pages(profile)
+    outputs.append(render_sitemap(profile, changed))
     outputs.append(make_social_card(profile))
     return outputs
 

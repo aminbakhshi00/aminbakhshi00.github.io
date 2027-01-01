@@ -1786,6 +1786,48 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 520;
 }
 
+/* The page of one work: its color on top, then plain reading. */
+
+.work-head h1 {
+  max-width: 11em;
+  font-size: clamp(2.3rem, 8.4vw, 8.6rem);
+  line-height: 0.9;
+}
+
+.work {
+  padding-block: clamp(1.5rem, 3vw, 3rem);
+}
+
+.prose {
+  display: grid;
+  gap: 1.1rem;
+  max-width: 42rem;
+  font-size: clamp(1.1rem, 1.35vw, 1.3rem);
+}
+
+.prose .links {
+  margin-top: 0.5rem;
+}
+
+.work nav .links {
+  align-self: center;
+}
+
+.written .small + .links {
+  margin-top: 1.5rem;
+}
+
+.prose-equation {
+  font-weight: 640;
+  line-height: 1.7;
+}
+
+.prose sup,
+.prose sub {
+  font-size: 0.68em;
+  line-height: 0;
+}
+
 .tiles {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));

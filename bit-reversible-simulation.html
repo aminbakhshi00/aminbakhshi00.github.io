@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en" class="plain">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bit-reversible simulation · Mohammadamin Alibakhshi</title>
+  <meta name="description" content="How a simulation can run backward to the last bit, so that adjoint gradients need far less storage. Part of the REMAT library.">
+  <meta name="author" content="Mohammadamin Alibakhshi">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0f13" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Mohammadamin Alibakhshi">
+  <meta property="og:title" content="Bit-reversible simulation · Mohammadamin Alibakhshi">
+  <meta property="og:description" content="How a simulation can run backward to the last bit, so that adjoint gradients need far less storage. Part of the REMAT library.">
+  <meta property="og:url" content="https://aminbakhshi00.github.io/bit-reversible-simulation.html">
+  <meta property="og:image" content="https://aminbakhshi00.github.io/assets/images/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Research profile card for Mohammadamin Alibakhshi">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://aminbakhshi00.github.io/bit-reversible-simulation.html">
+  <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://aminbakhshi00.github.io/bit-reversible-simulation.html",
+   "url": "https://aminbakhshi00.github.io/bit-reversible-simulation.html",
+   "name": "Bit-reversible simulation",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://aminbakhshi00.github.io/#website"
+   },
+   "author": {
+    "@id": "https://aminbakhshi00.github.io/#person"
+   },
+   "description": "How a simulation can run backward to the last bit, so that adjoint gradients need far less storage. Part of the REMAT library."
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://aminbakhshi00.github.io/#website",
+   "url": "https://aminbakhshi00.github.io/",
+   "name": "Mohammadamin Alibakhshi",
+   "publisher": {
+    "@id": "https://aminbakhshi00.github.io/#person"
+   }
+  },
+  {
+   "@type": "Person",
+   "@id": "https://aminbakhshi00.github.io/#person",
+   "name": "Mohammadamin Alibakhshi",
+   "alternateName": [
+    "Amin Bakhshi",
+    "Mohammad Amin Ali Bakhshi"
+   ],
+   "url": "https://aminbakhshi00.github.io/",
+   "description": "PhD student in Electrical Engineering at Oklahoma State University, working on explainable ReLU NARX networks, bit-reversible simulation, and composite damage.",
+   "email": "mailto:malibak@okstate.edu",
+   "jobTitle": "PhD Student and Research Assistant",
+   "affiliation": {
+    "@type": "CollegeOrUniversity",
+    "name": "Oklahoma State University"
+   },
+   "alumniOf": [
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "Lehigh University"
+    },
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "University of Tehran"
+    }
+   ],
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Stillwater",
+    "addressRegion": "Oklahoma",
+    "addressCountry": "US"
+   },
+   "sameAs": [
+    "https://scholar.google.com/citations?user=JdnRPt8AAAAJ&hl=en",
+    "https://orcid.org/0009-0008-2691-0498",
+    "https://github.com/aminbakhshi00",
+    "https://www.linkedin.com/in/amin-bakhshi-696416140/",
+    "https://www.researchgate.net/profile/Mohammad-Amin-Ali-Bakhshi"
+   ],
+   "knowsAbout": [
+    "ReLU NARX networks",
+    "Bit-reversible simulation",
+    "Machine learning for composite damage"
+   ],
+   "image": "https://aminbakhshi00.github.io/assets/images/portrait.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Research",
+     "item": "https://aminbakhshi00.github.io/research.html"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Bit-reversible simulation",
+     "item": "https://aminbakhshi00.github.io/bit-reversible-simulation.html"
+    }
+   ]
+  }
+ ]
+}
+  </script>
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css?v=0a41e165fb">
+  <script type="importmap">{"imports": {"./assets/js/adding.js": "./assets/js/adding.js?v=5818464f0a", "./assets/js/box.js": "./assets/js/box.js?v=f3b3ef933a", "./assets/js/cell.js": "./assets/js/cell.js?v=fd6674b8e7", "./assets/js/field.js": "./assets/js/field.js?v=0b8307351a", "./assets/js/home.js": "./assets/js/home.js?v=5724fec5a9", "./assets/js/kit.js": "./assets/js/kit.js?v=b3da326151", "./assets/js/layers.js": "./assets/js/layers.js?v=b07379c592", "./assets/js/main.js": "./assets/js/main.js?v=00b36e16e9", "./assets/js/narx.js": "./assets/js/narx.js?v=e49a496fca", "./assets/js/opening.js": "./assets/js/opening.js?v=fa0d49ff4d", "./assets/js/switch.js": "./assets/js/switch.js?v=91b8c93337", "./assets/js/undo.js": "./assets/js/undo.js?v=86a1093779"}}</script>
+  <script>
+    // Applied before first paint so the chosen theme never flashes.
+    (() => {
+      document.documentElement.classList.replace("plain", "js");
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("calm");
+      }
+      try {
+        const saved = localStorage.getItem("theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.dataset.theme = saved;
+        } else if (matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (error) {
+        // The site stays usable when storage is unavailable.
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="masthead" data-header>
+      <a class="brand" href="./">Mohammadamin Alibakhshi</a>
+
+      <div class="dock">
+      <nav class="site-nav" aria-label="Primary" data-navigation>
+        <a href="./">Work</a>
+        <a href="research.html">Research</a>
+        <a href="publications.html">Publications</a>
+        <a href="cv.html">CV</a>
+      </nav>
+
+      <div class="masthead-actions">
+        <button class="icon-button" type="button" aria-label="Switch to dark theme" data-theme-toggle>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M12 2.2v2.3M12 19.5v2.3M4.7 4.7l1.6 1.6m11.4 11.4 1.6 1.6M2.2 12h2.3M19.5 12h2.3M4.7 19.3l1.6-1.6m11.4-11.4 1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false" data-menu-button>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      </div>
+  </header>
+
+  <main id="main">
+    <section class="world world-backward work-head">
+      <div class="page-head shell">
+        <h1>Bit-reversible simulation</h1>
+        <p>Simulations that run backward exactly, so their past does not have to be stored.</p>
+      </div>
+    </section>
+
+    <div class="work">
+    <section class="shell group" aria-labelledby="part-1">
+      <h2 id="part-1">Gradients need the past</h2>
+      <div class="prose">
+        <p>Improving a design with a simulation takes gradients. The adjoint method finds them by going back through the simulation, and at each step it needs the state the simulation had there.</p>
+        <p>A long simulation can have too many states to save them all. The usual answer is checkpointing: save some of them, and compute the rest again.</p>
+      </div>
+    </section>
+    <section class="shell group" aria-labelledby="part-2">
+      <h2 id="part-2">Undo each step instead</h2>
+      <div class="prose">
+        <p>If every step can be undone exactly, nothing has to be looked up. The past is computed from the present.</p>
+        <p>Ordinary floating-point arithmetic cannot promise this. It rounds, and a rounded number does not say what it was before. With fixed-precision numbers and integer arithmetic, the part that rounding throws away can be kept, and the step can be undone to the last bit.</p>
+      </div>
+    </section>
+    <section class="shell group" aria-labelledby="part-3">
+      <h2 id="part-3">An example with one number</h2>
+      <div class="prose">
+        <p>Divide 7 by 5 in whole numbers and you get 1. Multiply back and you get 5, not 7: the division lost something. Keep the remainder, 2, and the step can be undone: 1 × 5 + 2 = 7.</p>
+        <p>Saving every remainder could take too much memory. REMAT packs them into an ancillary variable paired with each state variable, an approach similar to that of Maclaurin and others in 2015.</p>
+        <p class="links"><a class="button button-quiet" href="https://proceedings.mlr.press/v37/maclaurin15.html" target="_blank" rel="noopener noreferrer">Read the 2015 paper</a> </p>
+      </div>
+    </section>
+    <section class="shell group" aria-labelledby="part-4">
+      <h2 id="part-4">Materials that remember</h2>
+      <div class="prose">
+        <p>Viscoelastic materials are harder. Their stress depends on everything that was done to them before, and they lose information as they deform.</p>
+        <p>With B. Giffin, I work on time integration for these materials that can be undone exactly. Gradients and adjoint analysis then need far less storage. It is part of REMAT, an open-source, proof-of-concept library for reversible physics, written mainly in C++ with a Python interface.</p>
+        <p class="links"><a class="button" href="./#backward">Watch it run backward</a> <a class="button" href="https://github.com/bdgiffin/remat" target="_blank" rel="noopener noreferrer">REMAT on GitHub</a> <a class="button" href="https://bdgiffin.github.io/remat/" target="_blank" rel="noopener noreferrer">REMAT documentation</a> </p>
+      </div>
+    </section>
+
+    <section class="shell group" aria-labelledby="papers-heading">
+      <h2 id="papers-heading">Papers and talks</h2>
+      <ol class="papers">
+<li class="paper paper-backward">
+          <p class="status status-progress">In preparation</p>
+          <h3>Bit-reversible fixed-precision integration for history-dependent viscoelasticity</h3>
+          <p>Alibakhshi, M., & Giffin, B. Manuscript in preparation for Computer Methods in Applied Mechanics and Engineering</p>
+        </li>
+<li class="paper paper-backward">
+          <p class="status status-presentation">Presentation</p>
+          <h3><a href="https://www.dropbox.com/scl/fi/jyy2ey6t4usnt6wchetuc/reversible_computing_slides.mp4?rlkey=zytqu2c38wxdb08jo6ubr05gg&st=xn7q25xy&dl=0" target="_blank" rel="noopener noreferrer">Bit-reversible fixed-precision integration for history-dependent viscoelasticity</a></h3>
+          <p>Alibakhshi, M., & Giffin, B. (2026). 20th U.S. National Congress on Theoretical and Applied Mechanics (USNC-TAM26), Pasadena, CA</p>
+        </li>
+      </ol>
+    </section>
+
+    <nav class="shell group" aria-labelledby="other-heading">
+      <h2 id="other-heading">My other work</h2>
+      <p class="links">
+        <a class="button" href="relu-narx-networks.html">ReLU NARX networks</a>
+        <a class="button" href="composite-damage-machine-learning.html">Machine learning for composite damage</a>
+        <a class="button button-quiet" href="research.html">All research</a>
+      </p>
+    </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <a class="footer-email" href="mailto:malibak@okstate.edu">malibak@okstate.edu</a>
+      <ul class="footer-links">
+        <li><a href="https://scholar.google.com/citations?user=JdnRPt8AAAAJ&hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a></li>
+        <li><a href="https://orcid.org/0009-0008-2691-0498" target="_blank" rel="noopener noreferrer">ORCID</a></li>
+        <li><a href="https://github.com/aminbakhshi00" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/amin-bakhshi-696416140/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href="https://www.researchgate.net/profile/Mohammad-Amin-Ali-Bakhshi" target="_blank" rel="noopener noreferrer">ResearchGate</a></li>
+      </ul>
+      <p class="footer-note">© <span data-current-year>2027</span> Mohammadamin Alibakhshi · Oklahoma State University, Stillwater, Oklahoma</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=00b36e16e9" defer></script>
+</body>
+</html>

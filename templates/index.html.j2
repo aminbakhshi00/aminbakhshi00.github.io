@@ -17,36 +17,6 @@
     }
     addEventListener("load", () => setTimeout(() => window.works || giveUp(), 4000));
   </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": {{ site.name|tojson }},
-    "url": {{ site.url|tojson }},
-    "email": {{ ('mailto:' ~ site.email)|tojson }},
-    "jobTitle": {{ site.role|tojson }},
-    "worksFor": {
-      "@type": "CollegeOrUniversity",
-      "name": {{ site.affiliation|tojson }}
-    },
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Stillwater",
-      "addressRegion": "Oklahoma",
-      "addressCountry": "US"
-    },
-    "sameAs": [
-      {%- for link in links if not link.url.startswith('mailto:') %}
-      {{ link.url|tojson }}{{ "," if not loop.last else "" }}
-      {%- endfor %}
-    ],
-    "knowsAbout": [
-      {%- for door in hello.doors %}
-      {{ door.name|tojson }}{{ "," if not loop.last else "" }}
-      {%- endfor %}
-    ]
-  }
-  </script>
 {% endblock %}
 
 {% block content %}
@@ -158,6 +128,7 @@
         </div>
         <p class="checked">{{ narx.written.checked }}</p>
         <p class="small">{{ narx.written.note }} <a href="publications.html#papers-in-progress">Papers in progress</a></p>
+        <p class="links"><a class="button" href="{{ narx.more.url }}">{{ narx.more.label }}</a></p>
       </div>
     </section>
 

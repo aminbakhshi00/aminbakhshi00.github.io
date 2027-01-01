@@ -15,11 +15,16 @@ site:
   display_url: "aminbakhshi00.github.io"
   tagline: "Scientific machine learning and computational mechanics."
   title: "Mohammadamin Alibakhshi"
+  # Search engines show about 155 characters of this.
   description: >-
-    Mohammadamin Alibakhshi is a PhD student and research assistant in
-    Electrical Engineering at Oklahoma State University, working on explainable
-    ReLU NARX networks, bit-reversible simulation, and CNN and LSTM models of
-    damage in composites.
+    PhD student in Electrical Engineering at Oklahoma State University, working
+    on explainable ReLU NARX networks, bit-reversible simulation, and composite
+    damage.
+  # Spellings of the name on other profiles, so that search engines can match them.
+  # Only in the structured data, not on the page.
+  also_known_as: ["Amin Bakhshi", "Mohammad Amin Ali Bakhshi"]
+  # The code from Google Search Console ("HTML tag" method, the content="…" part).
+  google_verification: ""
   # Drop a photo at this path and rebuild; until then an initials mark is shown.
   portrait: "assets/images/portrait.jpg"
   portrait_alt: "Mohammadamin Alibakhshi"
@@ -34,19 +39,19 @@ pages:
   - id: "research"
     output: "research.html"
     nav: "Research"
-    title: "Research"
+    title: "Research projects and code"
     heading: "Research"
     intro: "The projects in more detail, a network you can train yourself, and code."
   - id: "publications"
     output: "publications.html"
     nav: "Publications"
-    title: "Publications"
+    title: "Publications and talks"
     heading: "Publications"
     intro: "Papers and talks, each with its status."
   - id: "cv"
     output: "cv.html"
     nav: "CV"
-    title: "CV"
+    title: "Curriculum vitae (CV)"
     heading: "Curriculum vitae"
     intro: "Projects, education, appointments, honors, and tools."
 
@@ -57,6 +62,9 @@ links:
   - label: "Google Scholar"
     short: "Scholar"
     url: "https://scholar.google.com/citations?user=JdnRPt8AAAAJ&hl=en"
+  - label: "ORCID"
+    short: "ORCID"
+    url: "https://orcid.org/0009-0008-2691-0498"
   - label: "GitHub"
     short: "GitHub"
     url: "https://github.com/aminbakhshi00"
@@ -158,6 +166,7 @@ narx:
       So far this works for tasks we can state exactly. The networks here were
       made for this page. The light switch and the written one are by Claude.
       Those in our paper face longer tests.
+  more: { label: "More about ReLU NARX networks", url: "relu-narx-networks.html" }
 
 backward:
   title:
@@ -190,6 +199,7 @@ backward:
     Real materials are harder, because they lose information as they deform. Our
     method saves only the small remainder that each step would throw away.
   links:
+    - { label: "More about bit-reversible simulation", url: "bit-reversible-simulation.html" }
     - { label: "REMAT on GitHub", url: "https://github.com/bdgiffin/remat" }
     - { label: "Watch the slides", url: "https://www.dropbox.com/scl/fi/jyy2ey6t4usnt6wchetuc/reversible_computing_slides.mp4?rlkey=zytqu2c38wxdb08jo6ubr05gg&st=xn7q25xy&dl=0" }
 
@@ -212,6 +222,7 @@ layers:
     In our tests the pair closely matched the detailed simulation, and ran about
     ten times faster on the finer of two cases.
   links:
+    - { label: "More about composite damage", url: "composite-damage-machine-learning.html" }
     - { label: "Read the paper", url: "https://doi.org/10.1088/3049-4761/ae565d" }
     - { label: "Read the thesis", url: "https://preserve.lehigh.edu/system/files/derivatives/coverpage/452002.pdf" }
   note: "The picture is a simplified simulation running in your browser, not the published networks."
@@ -262,6 +273,186 @@ adding:
   note_url: "https://doi.org/10.1109/72.329697"
   note_label: "Read the 1994 paper"
 
+# One page for each of the three works (templates/work.html.j2), so that each can be
+# found by its own subject. The papers on a page are those below with the same `world`.
+# Say only what the papers, the REMAT README, or the home page already say. No NARX
+# results until that paper is out.
+works:
+  - id: "relu-narx-networks"
+    output: "relu-narx-networks.html"
+    world: "narx"
+    name: "ReLU NARX networks"
+    title: "ReLU NARX neural networks, explained"
+    description: >-
+      What a NARX neural network is, how ReLU neurons help us read it, and a
+      three-neuron example. Research at Oklahoma State University.
+    heading: "ReLU NARX networks"
+    intro: >-
+      Small recurrent neural networks that we can open, read, and explain.
+    sections:
+      - heading: "What is a NARX network?"
+        text:
+          - >-
+            NARX stands for nonlinear autoregressive with exogenous inputs. A NARX
+            network predicts the next value of a signal from two things: an outside
+            input, now and a few steps back, and its own last few outputs. The steps
+            it looks back at are called delays.
+          - >-
+            Feeding its outputs back makes it a recurrent neural network. It also
+            keeps the memory in plain sight: anything older than its input delays
+            has to be carried by the outputs themselves.
+      - heading: "Why ReLU?"
+        text:
+          - >-
+            A ReLU neuron gives zero until its input passes a threshold, and a
+            straight line after that. So at any moment each neuron is either off or
+            on, and once we know which ones are on, the whole network is a linear
+            equation.
+          - >-
+            That is what lets us take a trained network apart and explain it,
+            instead of treating it as a black box.
+      - heading: "A NARX network you can read"
+        text:
+          - >-
+            Three ReLU neurons are enough for a light switch: one press turns the
+            light on, the next turns it off. Its weights were written, not trained.
+            Here p is the button, a^{2} is the light, and poslin is the ReLU
+            function.
+        equations:
+          - "a^{1}(t) = poslin( IW^{1,1}(0) p(t) + IW^{1,1}(1) p(t−1) + LW^{1,2}(1) a^{2}(t−1) + b^{1} )"
+          - "a^{2}(t) = LW^{2,1} a^{1}(t)"
+        after:
+          - >-
+            The first neuron sees a new press, the second a new press while the
+            light is on, and the third that the light was on. The input delay tells
+            a new press from a button that is still held. The feedback is the only
+            memory of the light.
+        links:
+          - { label: "Press the button", url: "./#narx" }
+      - heading: "The adding and copying problems"
+        text:
+          - >-
+            These are two standard tests of long-term memory. In the adding problem,
+            a network watches a stream of random numbers and adds up the two that
+            are marked. In the copying problem, it sees a short sequence, waits
+            through a long silence, and then repeats it.
+          - >-
+            We train small ReLU NARX networks on both, compare them with LSTM and
+            ReLU recurrent networks, and explain how the trained ones compute their
+            answers. We also study networks whose weights an AI wrote without
+            training. I do this work with Prof. Martin T. Hagan. The paper is in
+            preparation, so its results are not here yet.
+        links:
+          - { label: "Train one in your browser", url: "research.html#train" }
+
+  - id: "bit-reversible-simulation"
+    output: "bit-reversible-simulation.html"
+    world: "backward"
+    name: "Bit-reversible simulation"
+    title: "Bit-reversible simulation"
+    description: >-
+      How a simulation can run backward to the last bit, so that adjoint gradients
+      need far less storage. Part of the REMAT library.
+    heading: "Bit-reversible simulation"
+    intro: >-
+      Simulations that run backward exactly, so their past does not have to be
+      stored.
+    sections:
+      - heading: "Gradients need the past"
+        text:
+          - >-
+            Improving a design with a simulation takes gradients. The adjoint method
+            finds them by going back through the simulation, and at each step it
+            needs the state the simulation had there.
+          - >-
+            A long simulation can have too many states to save them all. The usual
+            answer
+            is checkpointing: save some of them, and compute the rest again.
+      - heading: "Undo each step instead"
+        text:
+          - >-
+            If every step can be undone exactly, nothing has to be looked up. The
+            past is computed from the present.
+          - >-
+            Ordinary floating-point arithmetic cannot promise this. It rounds, and a
+            rounded number does not say what it was before. With fixed-precision
+            numbers and integer arithmetic, the part that rounding throws away can be
+            kept, and the step can be undone to the last bit.
+      - heading: "An example with one number"
+        text:
+          - >-
+            Divide 7 by 5 in whole numbers and you get 1. Multiply back and you get
+            5, not 7: the division lost something. Keep the remainder, 2, and the
+            step can be undone: 1 × 5 + 2 = 7.
+          - >-
+            Saving every remainder could take too much memory. REMAT packs them into
+            an ancillary variable paired with each state variable,
+            an approach similar to that of Maclaurin and others in 2015.
+        links:
+          - { label: "Read the 2015 paper", url: "https://proceedings.mlr.press/v37/maclaurin15.html", quiet: true }
+      - heading: "Materials that remember"
+        text:
+          - >-
+            Viscoelastic materials are harder. Their stress depends on everything
+            that was done to them before, and they lose information as they deform.
+          - >-
+            With B. Giffin, I work on time integration for these materials that can
+            be undone exactly. Gradients and adjoint analysis then need far less
+            storage. It is part of REMAT, an open-source, proof-of-concept library
+            for reversible physics, written mainly in C++ with a Python interface.
+        links:
+          - { label: "Watch it run backward", url: "./#backward" }
+          - { label: "REMAT on GitHub", url: "https://github.com/bdgiffin/remat" }
+          - { label: "REMAT documentation", url: "https://bdgiffin.github.io/remat/" }
+
+  - id: "composite-damage"
+    output: "composite-damage-machine-learning.html"
+    world: "layers"
+    name: "Machine learning for composite damage"
+    title: "Machine learning for composite damage"
+    description: >-
+      An LSTM and a CNN that stand in for microscale simulations in progressive
+      damage analysis of fiber-reinforced composites.
+    heading: "Machine learning for composite damage"
+    intro: >-
+      Two neural networks that stand in for microscale simulations of damage.
+    sections:
+      - heading: "Why simulating damage is slow"
+        text:
+          - >-
+            Damage in fiber-reinforced composites starts inside, among the fibers.
+            To predict it, a multiscale analysis runs a small, detailed simulation
+            of the fibers and the material around them at many points of a part.
+            Doing that everywhere takes too long.
+      - heading: "An LSTM, then a CNN"
+        text:
+          - >-
+            A surrogate model is a fast stand-in for a slow simulation. Ours has two
+            stages. An LSTM, a recurrent neural network, follows the load and
+            predicts how the damage spreads. A convolutional neural network then
+            reads the damage pattern and gives the stiffness that is left.
+          - >-
+            The split follows the physics: damage builds up over time, and the
+            stiffness at any moment depends on where the damage is.
+      - heading: "What we found"
+        text:
+          - >-
+            We trained and tested the model on simulations made with the
+            high-fidelity generalized method of cells (HFGMC), for two unit cells,
+            one more finely divided than the other.
+          - >-
+            The model closely reproduced those simulations. The speedup grew with
+            the detail of the cell, to about ten times for the finer one. Inside a
+            multiscale analysis it stayed accurate, and it also predicted macroscale
+            quantities that neither network was trained on.
+          - >-
+            This work with Parisa Khodabakhshi grew out of my master's thesis at
+            Lehigh University. The journal article is open access.
+        links:
+          - { label: "Read the paper", url: "https://doi.org/10.1088/3049-4761/ae565d" }
+          - { label: "Read the thesis", url: "https://preserve.lehigh.edu/system/files/derivatives/coverpage/452002.pdf" }
+          - { label: "Pull on one fiber", url: "./#layers" }
+
 # Projects with a `paper` also lead the CV, in this order.
 project_groups:
   - title: "Research projects"
@@ -277,7 +468,8 @@ project_groups:
           an AI wrote without training.
         tags: ["NARX networks", "Explainability", "PyTorch", "CUDA"]
         world: "narx"
-        url: "index.html#narx"
+        page: "relu-narx-networks.html"
+        url: "./#narx"
         url_label: "Try it"
         paper: "What ReLU NARX networks learn on the adding and copying problems"
         paper_status: "In preparation"
@@ -292,6 +484,7 @@ project_groups:
           analysis then need far less storage. Part of the REMAT codebase.
         tags: ["C++", "Viscoelasticity", "Adjoint methods", "Entropy coding"]
         world: "backward"
+        page: "bit-reversible-simulation.html"
         url: "https://github.com/bdgiffin/remat"
         url_label: "View the codebase"
         paper: "Bit-reversible fixed-precision integration for history-dependent viscoelasticity"
@@ -306,6 +499,7 @@ project_groups:
           multiscale damage analysis of fiber-reinforced composites.
         tags: ["PyTorch", "CNN", "LSTM", "Multiscale simulation"]
         world: "layers"
+        page: "composite-damage-machine-learning.html"
         url: "https://preserve.lehigh.edu/system/files/derivatives/coverpage/452002.pdf"
         url_label: "Read the thesis"
         paper: "Efficient two-stage sequential machine learning model for progressive damage analysis in fiber-reinforced composites"
@@ -375,6 +569,8 @@ publication_groups:
         title: "Efficient two-stage sequential machine learning model for progressive damage analysis in fiber-reinforced composites"
         world: "layers"
         venue: "Machine Learning: Engineering, 2(1), 015007"
+        published_in: "Machine Learning: Engineering"
+        published_on: "2026-04-08"
         status: "Published"
         status_kind: "published"
         url: "https://doi.org/10.1088/3049-4761/ae565d"
@@ -420,6 +616,8 @@ publication_groups:
         title: "Use of convolutional neural networks for microscale simulations in progressive damage analysis in composites"
         world: "layers"
         venue: "ASC 39th Annual Technical Conference, San Diego, CA. Proceedings published by Springer, pp. 209–220 (2026)"
+        published_in: "Performance and Durability of Composite Materials"
+        published_on: "2026-01-02"
         status: "Published and presented"
         status_kind: "published"
         url: "https://doi.org/10.1007/978-3-032-05208-7_15"

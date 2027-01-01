@@ -1,4 +1,5 @@
 {% extends "base.html.j2" %}
+{% from "macros.html.j2" import paper %}
 
 {% block description %}Journal articles, conference papers, and presentations by {{ site.name }}, with the status of each clearly stated.{% endblock %}
 
@@ -13,11 +14,7 @@
       <h2 id="{{ group.id }}">{{ group.title }}</h2>
       <ol class="papers">
         {% for entry in group.entries %}
-        <li class="paper paper-{{ entry.get('world', 'plain') }}">
-          <p class="status status-{{ entry.status_kind }}">{{ entry.status }}</p>
-          <h3>{% if entry.get('url') %}<a href="{{ entry.url }}"{{ entry.url|away }}>{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</h3>
-          <p>{% if entry.get('authors') %}{% if entry.get('year') %}{{ entry.authors }} ({{ entry.year }}).{% else %}{{ entry.authors.rstrip(".") }}.{% endif %} {% endif %}{{ entry.venue }}</p>
-        </li>
+{{ paper(entry) }}
         {% endfor %}
       </ol>
     </section>

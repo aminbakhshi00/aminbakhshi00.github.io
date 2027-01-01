@@ -6,19 +6,29 @@
   <title>{% block document_title %}{{ page.title }} · {{ site.name }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
   <meta name="author" content="{{ site.name }}">
+  {% if site.google_verification %}
+  <meta name="google-site-verification" content="{{ site.google_verification }}">
+  {% endif %}
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e0f13" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="{% if page.id == 'about' %}profile{% else %}article{% endif %}">
   <meta property="og:site_name" content="{{ site.name }}">
   <meta property="og:title" content="{{ self.document_title() }}">
   <meta property="og:description" content="{{ self.description() }}">
-  <meta property="og:url" content="{{ site.url }}{{ page.output if page.output != 'index.html' else '' }}">
+  <meta property="og:url" content="{{ address }}">
   <meta property="og:image" content="{{ site.url }}assets/images/social-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Research profile card for {{ site.name }}">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="{{ site.url }}{{ page.output if page.output != 'index.html' else '' }}">
+  {% if page.id == '404' %}
+  <meta name="robots" content="noindex">
+  {% else %}
+  <link rel="canonical" href="{{ address }}">
+  <script type="application/ld+json">
+{{ structured_data }}
+  </script>
+  {% endif %}
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
@@ -48,12 +58,12 @@
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="masthead" data-header>
-      <a class="brand" href="index.html"{% if page.id == 'about' %} data-brand{% endif %}>{{ site.name }}</a>
+      <a class="brand" href="./"{% if page.id == 'about' %} data-brand{% endif %}>{{ site.name }}</a>
 
       <div class="dock">
       <nav class="site-nav" aria-label="Primary" data-navigation>
         {% for item in pages %}
-        <a href="{{ item.output }}"{% if item.id == page.id %} aria-current="page"{% endif %}>{{ item.nav }}</a>
+        <a href="{{ item.output|href }}"{% if item.id == page.id %} aria-current="page"{% endif %}>{{ item.nav }}</a>
         {% endfor %}
       </nav>
 

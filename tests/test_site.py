@@ -32,7 +32,9 @@ if LOCAL_BROWSERS.is_dir():
 
 PROFILE = yaml.safe_load(PROFILE_PATH.read_text(encoding="utf-8"))
 NAV_PAGES = [page["output"] for page in PROFILE["pages"]]
-ALL_PAGES = [*NAV_PAGES, "404.html"]
+WORK_PAGES = [page["output"] for page in PROFILE["works"]]
+LISTED_PAGES = [*NAV_PAGES, *WORK_PAGES]  # those that search engines should show
+ALL_PAGES = [*LISTED_PAGES, "404.html"]
 
 
 class QuietRequestHandler(SimpleHTTPRequestHandler):
@@ -83,7 +85,7 @@ def _local_path(url: str) -> Path | None:
     if parsed.scheme or parsed.netloc or url.startswith(("#", "mailto:", "tel:")):
         return None
     path = unquote(parsed.path)
-    if not path or path == "/":
+    if path in ("", "/", "./"):
         return ROOT / "index.html"
     return ROOT / path.lstrip("/")
 
@@ -274,14 +276,15 @@ def test_navigation_is_consistent(soups: dict[str, BeautifulSoup], name: str) ->
     assert isinstance(nav, Tag)
 
     hrefs = [anchor.get("href") for anchor in nav.find_all("a")]
-    assert hrefs == NAV_PAGES, f"{name}: navigation order differs"
+    assert hrefs == ["./", *NAV_PAGES[1:]], f"{name}: navigation order differs"
 
     current = [
         anchor.get("href")
         for anchor in nav.find_all("a")
         if anchor.get("aria-current") == "page"
     ]
-    assert current == [name], f"{name}: current page not marked once"
+    expected = "./" if name == "index.html" else name
+    assert current == [expected], f"{name}: current page not marked once"
 
 
 def test_metadata_and_shared_assets(soups: dict[str, BeautifulSoup]) -> None:
@@ -291,7 +294,7 @@ def test_metadata_and_shared_assets(soups: dict[str, BeautifulSoup]) -> None:
         assert soup.find("script", src=True)
         assert soup.find("meta", attrs={"property": "og:image"})
 
-    for name in NAV_PAGES:
+    for name in LISTED_PAGES:
         canonical = soups[name].find("link", rel="canonical")
         assert canonical is not None
         expected = PROFILE["site"]["url"] + ("" if name == "index.html" else name)
@@ -303,11 +306,94 @@ def test_metadata_and_shared_assets(soups: dict[str, BeautifulSoup]) -> None:
         assert image.mode == "RGB"
 
     sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
-    for name in NAV_PAGES:
+    for name in LISTED_PAGES:
         expected = PROFILE["site"]["url"] + ("" if name == "index.html" else name)
         assert f"<loc>{expected}</loc>" in sitemap
+    assert "404" not in sitemap
     assert (ROOT / "robots.txt").is_file()
     assert (ROOT / ".nojekyll").is_file()
+
+
+def test_search_results_are_distinct(soups: dict[str, BeautifulSoup]) -> None:
+    """Every page has its own title and a description that is not cut off."""
+
+    titles = [soups[name].title.get_text() for name in LISTED_PAGES]
+    descriptions = [
+        str(soups[name].find("meta", attrs={"name": "description"})["content"])
+        for name in LISTED_PAGES
+    ]
+    assert len(set(titles)) == len(set(descriptions)) == len(LISTED_PAGES)
+    assert all(PROFILE["site"]["name"] in title for title in titles)
+    assert all(50 <= len(text) <= 165 for text in descriptions)
+
+    for name in ALL_PAGES:
+        robots = soups[name].find("meta", attrs={"name": "robots"})
+        assert (robots is not None) == (name == "404.html"), name
+
+
+def test_home_page_has_one_address(soups: dict[str, BeautifulSoup]) -> None:
+    for name in ALL_PAGES:
+        for _, url in _document_urls(soups[name]):
+            assert "index.html" not in url, f"{name}: {url}"
+
+
+def test_structured_data(soups: dict[str, BeautifulSoup]) -> None:
+    site = PROFILE["site"]
+    for name in LISTED_PAGES:
+        script = soups[name].find("script", type="application/ld+json")
+        assert script is not None, name
+        graph = json.loads(script.string)["@graph"]
+        kinds = [node["@type"] for node in graph]
+        assert graph[0]["url"] == soups[name].find("link", rel="canonical")["href"]
+        assert kinds[0] == ("ProfilePage" if name == "index.html" else "WebPage")
+
+        person = next(node for node in graph if node["@type"] == "Person")
+        assert person["name"] == site["name"]
+        assert any("orcid.org" in url for url in person["sameAs"])
+        assert _local_path(person["image"].removeprefix(site["url"])).is_file()
+
+        # Every reference leads to something on the same page.
+        known = {node["@id"] for node in graph if "@id" in node}
+        for node in graph:
+            for value in node.values():
+                if isinstance(value, dict) and set(value) == {"@id"}:
+                    assert value["@id"] in known, f"{name}: {value}"
+
+        # Only papers that are out, by the person and the others.
+        text = _text(soups[name])
+        for paper in (node for node in graph if node["@type"] == "ScholarlyArticle"):
+            assert paper["headline"].lower() in text
+            assert len(paper["author"]) == 2
+            assert paper["author"][0]["@id"] == person["@id"]
+        assert ("BreadcrumbList" in kinds) == (name in WORK_PAGES)
+    out = [e for g in PROFILE["publication_groups"] for e in g["entries"] if e.get("published_on")]
+    assert out and all(entry["status_kind"] == "published" for entry in out)
+
+
+def test_each_work_has_a_page(soups: dict[str, BeautifulSoup]) -> None:
+    worlds = [door["id"] for door in PROFILE["hello"]["doors"]]
+    assert [work["world"] for work in PROFILE["works"]] == worlds
+    for work in PROFILE["works"]:
+        main = soups[work["output"]].find("main")
+        assert len(main.get_text(" ", strip=True).split()) > 200
+        for paper in main.select(".paper"):
+            assert f"paper-{work['world']}" in paper["class"]
+        for name in ("index.html", "research.html"):
+            assert soups[name].find("main").find("a", href=work["output"]), name
+
+
+def test_sitemap_dates_move_only_with_the_text(tmp_path: Path) -> None:
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import build
+
+    path = tmp_path / "sitemap.xml"
+    build.render_sitemap(PROFILE, set(), path)
+    path.write_text(re.sub(r"<lastmod>.+?<", "<lastmod>2020-01-01<", path.read_text()))
+    build.render_sitemap(PROFILE, {"cv.html"}, path)
+    dates = dict(re.findall(r"<loc>(.+?)</loc>\s*<lastmod>(.+?)</lastmod>", path.read_text()))
+    moved = {url for url, day in dates.items() if day != "2020-01-01"}
+    assert moved == {PROFILE["site"]["url"] + "cv.html"}
+    assert build._wording("a.css?v=0123456789") == build._wording("a.css?v=abcdef0123")
 
 
 def test_build_is_reproducible() -> None:

@@ -1,0 +1,56 @@
+{% extends "base.html.j2" %}
+{% from "macros.html.j2" import paper %}
+
+{% block description %}{{ page.description }}{% endblock %}
+
+{% block content %}
+    <section class="world world-{{ page.world }} work-head">
+      <div class="page-head shell">
+        <h1>{{ page.heading }}</h1>
+        <p>{{ page.intro }}</p>
+      </div>
+    </section>
+
+    <div class="work">
+    {% for section in page.sections %}
+    <section class="shell group" aria-labelledby="part-{{ loop.index }}">
+      <h2 id="part-{{ loop.index }}">{{ section.heading }}</h2>
+      <div class="prose">
+        {% for paragraph in section.text %}
+        <p>{{ paragraph|raised }}</p>
+        {% endfor %}
+        {% if section.get('equations') %}
+        <p class="prose-equation">{% for line in section.equations %}{{ line|raised }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
+        {% endif %}
+        {% for paragraph in section.get('after', []) %}
+        <p>{{ paragraph|raised }}</p>
+        {% endfor %}
+        {% if section.get('links') %}
+        <p class="links">{% for link in section.links %}<a class="button{{ ' button-quiet' if link.get('quiet') }}" href="{{ link.url }}"{{ link.url|away }}>{{ link.label }}</a>{{ " " }}{% endfor %}</p>
+        {% endif %}
+      </div>
+    </section>
+    {% endfor %}
+
+    <section class="shell group" aria-labelledby="papers-heading">
+      <h2 id="papers-heading">Papers and talks</h2>
+      <ol class="papers">
+        {% for group in publication_groups %}
+        {% for entry in group.entries if entry.get('world') == page.world %}
+{{ paper(entry) }}
+        {% endfor %}
+        {% endfor %}
+      </ol>
+    </section>
+
+    <nav class="shell group" aria-labelledby="other-heading">
+      <h2 id="other-heading">My other work</h2>
+      <p class="links">
+        {% for work in works if work.id != page.id %}
+        <a class="button" href="{{ work.output }}">{{ work.name }}</a>
+        {% endfor %}
+        <a class="button button-quiet" href="research.html">All research</a>
+      </p>
+    </nav>
+    </div>
+{% endblock %}

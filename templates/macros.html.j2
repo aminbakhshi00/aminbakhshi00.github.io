@@ -2,3 +2,12 @@
 {% macro lockup(lines) -%}
 {% for line in lines %}<span class="lockup-line" style="--stretch: {{ line.stretch }}%; --em: {{ line.em }}">{{ line.text }}</span>{{ " " if not loop.last }}{% endfor %}
 {%- endmacro %}
+
+{# One paper or talk with its status. #}
+{% macro paper(entry) -%}
+        <li class="paper paper-{{ entry.get('world', 'plain') }}">
+          <p class="status status-{{ entry.status_kind }}">{{ entry.status }}</p>
+          <h3>{% if entry.get('url') %}<a href="{{ entry.url }}"{{ entry.url|away }}>{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</h3>
+          <p>{% if entry.get('authors') %}{% if entry.get('year') %}{{ entry.authors }} ({{ entry.year }}).{% else %}{{ entry.authors.rstrip(".") }}.{% endif %} {% endif %}{{ entry.venue }}</p>
+        </li>
+{%- endmacro %}

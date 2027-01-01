@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" class="plain">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReLU NARX neural networks, explained · Mohammadamin Alibakhshi</title>
+  <meta name="description" content="What a NARX neural network is, how ReLU neurons help us read it, and a three-neuron example. Research at Oklahoma State University.">
+  <meta name="author" content="Mohammadamin Alibakhshi">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0f13" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Mohammadamin Alibakhshi">
+  <meta property="og:title" content="ReLU NARX neural networks, explained · Mohammadamin Alibakhshi">
+  <meta property="og:description" content="What a NARX neural network is, how ReLU neurons help us read it, and a three-neuron example. Research at Oklahoma State University.">
+  <meta property="og:url" content="https://aminbakhshi00.github.io/relu-narx-networks.html">
+  <meta property="og:image" content="https://aminbakhshi00.github.io/assets/images/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Research profile card for Mohammadamin Alibakhshi">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://aminbakhshi00.github.io/relu-narx-networks.html">
+  <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://aminbakhshi00.github.io/relu-narx-networks.html",
+   "url": "https://aminbakhshi00.github.io/relu-narx-networks.html",
+   "name": "ReLU NARX neural networks, explained",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://aminbakhshi00.github.io/#website"
+   },
+   "author": {
+    "@id": "https://aminbakhshi00.github.io/#person"
+   },
+   "description": "What a NARX neural network is, how ReLU neurons help us read it, and a three-neuron example. Research at Oklahoma State University."
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://aminbakhshi00.github.io/#website",
+   "url": "https://aminbakhshi00.github.io/",
+   "name": "Mohammadamin Alibakhshi",
+   "publisher": {
+    "@id": "https://aminbakhshi00.github.io/#person"
+   }
+  },
+  {
+   "@type": "Person",
+   "@id": "https://aminbakhshi00.github.io/#person",
+   "name": "Mohammadamin Alibakhshi",
+   "alternateName": [
+    "Amin Bakhshi",
+    "Mohammad Amin Ali Bakhshi"
+   ],
+   "url": "https://aminbakhshi00.github.io/",
+   "description": "PhD student in Electrical Engineering at Oklahoma State University, working on explainable ReLU NARX networks, bit-reversible simulation, and composite damage.",
+   "email": "mailto:malibak@okstate.edu",
+   "jobTitle": "PhD Student and Research Assistant",
+   "affiliation": {
+    "@type": "CollegeOrUniversity",
+    "name": "Oklahoma State University"
+   },
+   "alumniOf": [
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "Lehigh University"
+    },
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "University of Tehran"
+    }
+   ],
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Stillwater",
+    "addressRegion": "Oklahoma",
+    "addressCountry": "US"
+   },
+   "sameAs": [
+    "https://scholar.google.com/citations?user=JdnRPt8AAAAJ&hl=en",
+    "https://orcid.org/0009-0008-2691-0498",
+    "https://github.com/aminbakhshi00",
+    "https://www.linkedin.com/in/amin-bakhshi-696416140/",
+    "https://www.researchgate.net/profile/Mohammad-Amin-Ali-Bakhshi"
+   ],
+   "knowsAbout": [
+    "ReLU NARX networks",
+    "Bit-reversible simulation",
+    "Machine learning for composite damage"
+   ],
+   "image": "https://aminbakhshi00.github.io/assets/images/portrait.jpg"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Research",
+     "item": "https://aminbakhshi00.github.io/research.html"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "ReLU NARX networks",
+     "item": "https://aminbakhshi00.github.io/relu-narx-networks.html"
+    }
+   ]
+  }
+ ]
+}
+  </script>
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css?v=0a41e165fb">
+  <script type="importmap">{"imports": {"./assets/js/adding.js": "./assets/js/adding.js?v=5818464f0a", "./assets/js/box.js": "./assets/js/box.js?v=f3b3ef933a", "./assets/js/cell.js": "./assets/js/cell.js?v=fd6674b8e7", "./assets/js/field.js": "./assets/js/field.js?v=0b8307351a", "./assets/js/home.js": "./assets/js/home.js?v=5724fec5a9", "./assets/js/kit.js": "./assets/js/kit.js?v=b3da326151", "./assets/js/layers.js": "./assets/js/layers.js?v=b07379c592", "./assets/js/main.js": "./assets/js/main.js?v=00b36e16e9", "./assets/js/narx.js": "./assets/js/narx.js?v=e49a496fca", "./assets/js/opening.js": "./assets/js/opening.js?v=fa0d49ff4d", "./assets/js/switch.js": "./assets/js/switch.js?v=91b8c93337", "./assets/js/undo.js": "./assets/js/undo.js?v=86a1093779"}}</script>
+  <script>
+    // Applied before first paint so the chosen theme never flashes.
+    (() => {
+      document.documentElement.classList.replace("plain", "js");
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("calm");
+      }
+      try {
+        const saved = localStorage.getItem("theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.dataset.theme = saved;
+        } else if (matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (error) {
+        // The site stays usable when storage is unavailable.
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="masthead" data-header>
+      <a class="brand" href="./">Mohammadamin Alibakhshi</a>
+
+      <div class="dock">
+      <nav class="site-nav" aria-label="Primary" data-navigation>
+        <a href="./">Work</a>
+        <a href="research.html">Research</a>
+        <a href="publications.html">Publications</a>
+        <a href="cv.html">CV</a>
+      </nav>
+
+      <div class="masthead-actions">
+        <button class="icon-button" type="button" aria-label="Switch to dark theme" data-theme-toggle>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M12 2.2v2.3M12 19.5v2.3M4.7 4.7l1.6 1.6m11.4 11.4 1.6 1.6M2.2 12h2.3M19.5 12h2.3M4.7 19.3l1.6-1.6m11.4-11.4 1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false" data-menu-button>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      </div>
+  </header>
+
+  <main id="main">
+    <section class="world world-narx work-head">
+      <div class="page-head shell">
+        <h1>ReLU NARX networks</h1>
+        <p>Small recurrent neural networks that we can open, read, and explain.</p>
+      </div>
+    </section>
+
+    <div class="work">
+    <section class="shell group" aria-labelledby="part-1">
+      <h2 id="part-1">What is a NARX network?</h2>
+      <div class="prose">
+        <p>NARX stands for nonlinear autoregressive with exogenous inputs. A NARX network predicts the next value of a signal from two things: an outside input, now and a few steps back, and its own last few outputs. The steps it looks back at are called delays.</p>
+        <p>Feeding its outputs back makes it a recurrent neural network. It also keeps the memory in plain sight: anything older than its input delays has to be carried by the outputs themselves.</p>
+      </div>
+    </section>
+    <section class="shell group" aria-labelledby="part-2">
+      <h2 id="part-2">Why ReLU?</h2>
+      <div class="prose">
+        <p>A ReLU neuron gives zero until its input passes a threshold, and a straight line after that. So at any moment each neuron is either off or on, and once we know which ones are on, the whole network is a linear equation.</p>
+        <p>That is what lets us take a trained network apart and explain it, instead of treating it as a black box.</p>
+      </div>
+    </section>
+    <section class="shell group" aria-labelledby="part-3">
+      <h2 id="part-3">A NARX network you can read</h2>
+      <div class="prose">
+        <p>Three ReLU neurons are enough for a light switch: one press turns the light on, the next turns it off. Its weights were written, not trained. Here p is the button, a<sup>2</sup> is the light, and poslin is the ReLU function.</p>
+        <p class="prose-equation">a<sup>1</sup>(t) = poslin( IW<sup>1,1</sup>(0) p(t) + IW<sup>1,1</sup>(1) p(t−1) + LW<sup>1,2</sup>(1) a<sup>2</sup>(t−1) + b<sup>1</sup> )<br>a<sup>2</sup>(t) = LW<sup>2,1</sup> a<sup>1</sup>(t)</p>
+        <p>The first neuron sees a new press, the second a new press while the light is on, and the third that the light was on. The input delay tells a new press from a button that is still held. The feedback is the only memory of the light.</p>
+        <p class="links"><a class="button" href="./#narx">Press the button</a> </p>
+      </div>
+    </section>
+    <section class="shell group" aria-labelledby="part-4">
+      <h2 id="part-4">The adding and copying problems</h2>
+      <div class="prose">
+        <p>These are two standard tests of long-term memory. In the adding problem, a network watches a stream of random numbers and adds up the two that are marked. In the copying problem, it sees a short sequence, waits through a long silence, and then repeats it.</p>
+        <p>We train small ReLU NARX networks on both, compare them with LSTM and ReLU recurrent networks, and explain how the trained ones compute their answers. We also study networks whose weights an AI wrote without training. I do this work with Prof. Martin T. Hagan. The paper is in preparation, so its results are not here yet.</p>
+        <p class="links"><a class="button" href="research.html#train">Train one in your browser</a> </p>
+      </div>
+    </section>
+
+    <section class="shell group" aria-labelledby="papers-heading">
+      <h2 id="papers-heading">Papers and talks</h2>
+      <ol class="papers">
+<li class="paper paper-narx">
+          <p class="status status-progress">In preparation</p>
+          <h3>What ReLU NARX networks learn on the adding and copying problems</h3>
+          <p>Alibakhshi, M., & Hagan, M. T. Manuscript in preparation</p>
+        </li>
+      </ol>
+    </section>
+
+    <nav class="shell group" aria-labelledby="other-heading">
+      <h2 id="other-heading">My other work</h2>
+      <p class="links">
+        <a class="button" href="bit-reversible-simulation.html">Bit-reversible simulation</a>
+        <a class="button" href="composite-damage-machine-learning.html">Machine learning for composite damage</a>
+        <a class="button button-quiet" href="research.html">All research</a>
+      </p>
+    </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <a class="footer-email" href="mailto:malibak@okstate.edu">malibak@okstate.edu</a>
+      <ul class="footer-links">
+        <li><a href="https://scholar.google.com/citations?user=JdnRPt8AAAAJ&hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a></li>
+        <li><a href="https://orcid.org/0009-0008-2691-0498" target="_blank" rel="noopener noreferrer">ORCID</a></li>
+        <li><a href="https://github.com/aminbakhshi00" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/amin-bakhshi-696416140/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href="https://www.researchgate.net/profile/Mohammad-Amin-Ali-Bakhshi" target="_blank" rel="noopener noreferrer">ResearchGate</a></li>
+      </ul>
+      <p class="footer-note">© <span data-current-year>2027</span> Mohammadamin Alibakhshi · Oklahoma State University, Stillwater, Oklahoma</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=00b36e16e9" defer></script>
+</body>
+</html>

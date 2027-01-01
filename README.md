@@ -13,6 +13,7 @@ rendered from Jinja templates into plain HTML, CSS, and vanilla JavaScript.
 | Research     | `research.html`     | Every project, a network to train in the browser, code       |
 | Publications | `publications.html` | Journal articles, conference papers, and talks with status   |
 | CV           | `cv.html`           | Projects, education, appointments, teaching, honors, skills  |
+| One per work | `relu-narx-networks.html`, `bit-reversible-simulation.html`, `composite-damage-machine-learning.html` | What the work is, in plain words, with its papers and links |
 | Not found    | `404.html`          | Served by GitHub Pages for unknown paths                     |
 
 The home page is a portfolio of three works, always in this order: ReLU NARX
@@ -38,8 +39,23 @@ the letter width (75 to 125) and `em` is how wide the line then is, in units of
 its font size. The page measures it again after loading, so a rough value is
 enough.
 
+The pages of the three works are under `works`, and all use
+`templates/work.html.j2`. They are not in the navigation bar; the home and research
+pages link to them. They say only what the papers and the other pages already say.
+
 Publication status labels — published, accepted, under review, in preparation —
 are explicit on purpose. Update them as work progresses.
+
+### Search engines
+
+- Each page has its own `title` and a description of at most 165 characters.
+- `structured_data()` in `scripts/build.py` describes the person, the site, and the
+  papers that are out to search engines. A paper is included once it has
+  `published_on` and `published_in`. Other spellings of the name are in
+  `site.also_known_as`.
+- The sitemap keeps the date of a page until its text changes.
+- To connect Google Search Console, choose the "HTML tag" method, put the code in
+  `site.google_verification`, build, and push. Then submit `sitemap.xml` there.
 
 ### Portrait
 
@@ -153,7 +169,7 @@ make portrait    # regenerate the portrait from content/portrait-source.png
 make previews    # browser captures of every page into previews/
 ```
 
-`make test` runs 103 checks. They cover content and links, accessibility in both
+`make test` runs 135 checks. They cover content and links, accessibility in both
 themes and while the page is moving, layout from 320 to 1920 pixels wide, print,
 reduced motion, and missing scripts. They also check that the simulation returns
 to the exact numbers it started from and that the networks do what the page says.
